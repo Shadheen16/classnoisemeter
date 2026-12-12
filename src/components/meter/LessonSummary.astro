@@ -1,0 +1,57 @@
+---
+/**
+ * Lesson summary card, shown after Stop (teacher UI, follows site theme).
+ * Filled in by src/scripts/noise-meter.ts. Kept in memory only.
+ */
+import { SITE_DOMAIN } from '../../site-config';
+
+const tile = 'rounded-lg bg-canvas-soft p-4';
+const tileLabel = 'font-mono text-caption text-mute uppercase';
+const tileValue = 'mt-1 text-display-sm font-semibold tracking-[-0.6px] text-ink tabular-nums';
+const btn =
+	'inline-flex h-11 cursor-pointer items-center justify-center rounded-full px-5 text-body-sm font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link';
+---
+
+<section class="nm-summary rounded-xl bg-canvas p-5 shadow-card sm:p-8" aria-labelledby="nm-sum-title">
+	<div class="flex flex-wrap items-baseline justify-between gap-2">
+		<h2 id="nm-sum-title" tabindex="-1" class="text-display-md font-semibold tracking-[-0.96px] text-ink outline-none">Lesson summary</h2>
+		<p data-nm-sum-date class="text-body-sm text-mute"></p>
+	</div>
+	<p data-nm-sum-short class="mt-3 hidden w-fit rounded-md bg-warning-soft px-3 py-1.5 text-body-sm font-medium text-warning-deep">
+		Short session (under 1 min)
+	</p>
+
+	<dl class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+		<div class={tile}>
+			<dt class={tileLabel}>Duration</dt>
+			<dd data-nm-sum-duration class={tileValue}></dd>
+		</div>
+		<div class={tile}>
+			<dt class={tileLabel}>Within the limit</dt>
+			<dd data-nm-sum-within class={tileValue}></dd>
+		</div>
+		<div class={tile}>
+			<dt class={tileLabel}>Loud moments</dt>
+			<dd data-nm-sum-loud class={tileValue}></dd>
+		</div>
+		<div class={tile}>
+			<dt class={tileLabel}>Goal</dt>
+			<dd data-nm-sum-goal class={tileValue}></dd>
+			<dd data-nm-sum-goal-detail class="mt-0.5 text-caption text-body"></dd>
+		</div>
+	</dl>
+
+	<div class="mt-6">
+		<h3 class="text-body-md font-semibold text-ink">Levels used</h3>
+		<ul data-nm-sum-levels class="mt-2 space-y-1 text-body-sm text-body"></ul>
+	</div>
+
+	<div class="nm-sum-actions mt-8 flex flex-wrap items-center gap-3">
+		<button type="button" data-nm-sum-copy class={`${btn} bg-ink text-canvas hover:bg-ink/85`}>Copy summary</button>
+		<button type="button" data-nm-sum-print class={`${btn} border border-hairline text-ink hover:bg-canvas-soft-2`}>Print</button>
+		<button type="button" data-nm-sum-again class={`${btn} border border-hairline text-ink hover:bg-canvas-soft-2`}>Start again</button>
+		<p data-nm-sum-status role="status" class="text-body-sm text-body"></p>
+	</div>
+
+	<p class="nm-print-only mt-8 text-caption">Made with {SITE_DOMAIN}. No audio was recorded.</p>
+</section>

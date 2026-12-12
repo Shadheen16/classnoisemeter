@@ -1,0 +1,118 @@
+---
+/**
+ * Printable classroom voice-level poster (0–4), one self-contained SVG in A4 proportions.
+ *
+ * Every colour and stroke is an SVG attribute (no page CSS), so it looks the same on screen,
+ * in print, in dark mode and in the PNG exports (src/scripts/poster-download.ts and
+ * scripts/render-poster.mjs). Black-and-white safe: all text is dark on light tints, and the
+ * big number, icon and volume bars carry the meaning without colour.
+ *
+ * Each band also shows the meter limit (VOICE_LEVELS[].limit, estimated dB) under the volume bars,
+ * with a footnote above the footer.
+ */
+import VoiceLevelIcon from './meter/VoiceLevelIcon.astro';
+import { VOICE_LEVELS } from '../lib/voice-levels';
+
+interface Props {
+	class?: string;
+}
+
+const { class: className } = Astro.props;
+
+const W = 1000;
+const H = 1414;
+const FONT = 'Geist, Arial, Helvetica, sans-serif';
+const INK = '#0f172a';
+
+const BAND_TOP = 215;
+const BAND_H = 212;
+const BAND_GAP = 10;
+
+/** Light tint behind each band, dark accent for strokes, icon and bars (Tailwind 100 / 800). */
+const STYLE = [
+	{ tint: '#e0e7ff', accent: '#3730a3' },
+	{ tint: '#e0f2fe', accent: '#075985' },
+	{ tint: '#ccfbf1', accent: '#115e59' },
+	{ tint: '#fef3c7', accent: '#92400e' },
+	{ tint: '#ffedd5', accent: '#9a3412' },
+];
+
+const CUES = [
+	'Voices off',
+	'Only your neighbour hears',
+	'Talk with your partner',
+	'Your table hears you',
+	'The whole room hears you',
+];
+
+const bands = VOICE_LEVELS.map((lvl, i) => {
+	const y = BAND_TOP + i * (BAND_H + BAND_GAP);
+	return {
+		...lvl,
+		...STYLE[i],
+		cue: CUES[i],
+		forText: `For ${lvl.useFor.toLowerCase()}`,
+		y,
+		cy: y + BAND_H / 2,
+		bars: [18, 32, 46, 60].map((h, b) => ({ x: 846 + b * 24, y: y + 104 - h, h, on: b < lvl.id })),
+	};
+});
+---
+
+<svg
+	data-poster="true"
+	xmlns="http://www.w3.org/2000/svg"
+	viewBox={`0 0 ${W} ${H}`}
+	role="img"
+	aria-labelledby="poster-title poster-desc"
+	font-family={FONT}
+	class={className}
+>
+	<title id="poster-title">Classroom voice level chart, 0 to 4</title>
+	<desc id="poster-desc">
+		{bands.map((b) => `${b.id} ${b.name}: ${b.cue.toLowerCase()}. ${b.forText}. Meter limit about ${b.limit} dB.`).join(' ')}
+	</desc>
+
+	<rect width={W} height={H} fill="#ffffff" />
+
+	<text x={W / 2} y="128" text-anchor="middle" font-size="72" font-weight="800" fill={INK} letter-spacing="-1.5">Our voice levels</text>
+	<text x={W / 2} y="178" text-anchor="middle" font-size="30" font-weight="500" fill="#334155">Look at the number. Match your voice.</text>
+
+	{bands.map((b) => (
+		<g>
+			<rect x="40" y={b.y} width="920" height={BAND_H} rx="28" fill={b.tint} stroke={b.accent} stroke-width="4" />
+
+			<circle cx="148" cy={b.cy} r="76" fill="#ffffff" stroke={b.accent} stroke-width="8" />
+			<text x="148" y={b.cy + 42} text-anchor="middle" font-size="120" font-weight="800" fill={INK}>{b.id}</text>
+
+			<VoiceLevelIcon level={b.id} standalone color={b.accent} strokeWidth={3.2} x={258} y={b.cy - 60} size={120} />
+
+			<text x="410" y={b.y + 92} font-size="58" font-weight="800" fill={INK} letter-spacing="-1">{b.name}</text>
+			<text x="410" y={b.y + 142} font-size="30" font-weight="600" fill="#1e293b">{b.cue}</text>
+			<text x="410" y={b.y + 184} font-size="25" font-weight="500" fill="#475569">{b.forText}</text>
+
+			{b.bars.map((bar) => (
+				<rect
+					x={bar.x}
+					y={bar.y}
+					width="16"
+					height={bar.h}
+					rx="4"
+					fill={bar.on ? b.accent : '#ffffff'}
+					stroke={b.accent}
+					stroke-width="3"
+				/>
+			))}
+
+			<!-- Meter limit, right column under the bars. Kept below the cue line (baseline y+142) so the
+			     longest cue ("The whole room hears you", ends about x 810) cannot touch it. -->
+			<text x="934" y={b.y + 174} text-anchor="end" font-size="18" font-weight="600" fill="#475569">Too loud above</text>
+			<text x="934" y={b.y + 204} text-anchor="end" font-size="30" font-weight="800" fill={b.accent}>{b.limit} dB*</text>
+		</g>
+	))}
+
+	<text x={W / 2} y="1343" text-anchor="middle" font-size="18" font-weight="500" fill="#475569">*The meter shows Too loud above this level. Estimated dB from a laptop or tablet mic;</text>
+	<text x={W / 2} y="1366" text-anchor="middle" font-size="18" font-weight="500" fill="#475569">readings vary by device. Adjust with Fine-tune in the meter’s settings.</text>
+
+	<text x={W / 2} y="1400" text-anchor="middle" font-size="24" font-weight="500" fill="#475569">classnoisemeter.com · free classroom noise meter</text>
+</svg>

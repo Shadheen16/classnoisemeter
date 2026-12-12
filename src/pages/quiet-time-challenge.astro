@@ -1,0 +1,172 @@
+---
+import GuidePage from '../components/GuidePage.astro';
+
+const faqs = [
+	{
+		q: 'What happens when the room gets too loud during the challenge?',
+		a: 'The countdown pauses and the screen shows that it is paused. The quiet time the class has already earned is kept, never reset. As soon as the room is back within the limit, the countdown carries on.',
+	},
+	{
+		q: 'Can I set a goal longer than 15 minutes?',
+		a: 'Yes. Type any number from 1 to 60 in the custom box under Quiet-time goal before you press Start.',
+	},
+	{
+		q: 'Can I start a challenge straight from a link?',
+		a: 'Yes. Add <code>?goal=</code> and the number of minutes to the address, for example <a href="/?goal=10">classnoisemeter.com/?goal=10</a>. Add <code>&amp;scene=goal</code> for the Goal path scene and <code>&amp;level=1</code> to pick a voice level. Bookmark the link to reuse it.',
+	},
+	{
+		q: 'Does the celebration make a noise?',
+		a: 'No. When the goal is reached, a calm “Goal reached!” message appears on screen. There is no sound, flashing or confetti, so the class can carry on working.',
+	},
+];
+---
+
+<GuidePage
+	title="Quiet-Time Challenge – Classroom Noise Game"
+	description="Turn quiet work into a class goal: set a quiet-time target, watch progress fill up, and celebrate together. Free, with reward ideas for teachers."
+	h1="Quiet-Time Challenge"
+	crumb="Quiet-time challenge"
+	path="/quiet-time-challenge/"
+	lede="Give the class one shared target: stay within the voice level for a set number of minutes. The meter keeps score, so you don't have to."
+	ctaHref="/?goal=10&scene=goal"
+	ctaLabel="Start a 10-minute challenge"
+	faqs={faqs}
+>
+	<h2>How the challenge works.</h2>
+	<ul>
+		<li>You choose a voice level and a goal, for example 10 minutes at level 1 (Whisper).</li>
+		<li>A big countdown clock shows the time left. It only counts down while the room stays within the limit.</li>
+		<li>When it gets too loud, the clock pauses. Quiet time already earned is kept. It is never lost and never reset.</li>
+		<li>When the clock reaches zero, a calm “Goal reached!” message appears. No sirens, no flashing.</li>
+	</ul>
+	<p>
+		This is why it works better than “stay quiet or else”. One noisy minute costs a short pause, not the whole
+		challenge, so students keep trying instead of giving up after the first slip. The class wins by adding up quiet
+		time together, which is exactly the habit you want.
+	</p>
+
+	<h2>Set it up in one minute.</h2>
+	<ol>
+		<li>
+			<strong>Open the meter.</strong> The button at the top of this page opens it with a 10-minute goal and the Goal
+			path scene ready to go.
+		</li>
+		<li>
+			<strong>Pick the voice level for the task.</strong> Level 0 (Silent) or 1 (Whisper) suits most independent work.
+			Level 2 (Partner talk) works for paired reading.
+		</li>
+		<li>
+			<strong>Set the goal.</strong> Under <strong>Quiet-time goal</strong>, pick 5, 10 or 15 minutes, or type your own
+			between 1 and 60. The goal is set fresh for each lesson.
+		</li>
+		<li>
+			<strong>Choose a scene.</strong> The countdown shows on every scene. Goal path adds stepping stones that fill in
+			as quiet time builds up, which younger classes love to watch.
+		</li>
+		<li>
+			<strong>Tell the class the target before you start.</strong> For example: “We are going for 10 minutes at level
+			1. The clock only moves when we are quiet enough.”
+		</li>
+		<li><strong>Tap Start.</strong> The meter listens to the room for 5 seconds, then the challenge begins.</li>
+		<li>
+			<strong>Press Stop when you are done.</strong> The lesson summary shows whether the goal was reached and the
+			percentage of time the room stayed within the limit.
+		</li>
+	</ol>
+
+	<h2>Picking the right goal length.</h2>
+	<p>
+		Start shorter than you think. A goal the class reaches on the first day builds belief. A goal they miss three days
+		in a row teaches them it is impossible, and they stop trying.
+	</p>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr><th scope="col">Grade</th><th scope="col">First goal</th><th scope="col">Build up to</th></tr>
+			</thead>
+			<tbody>
+				<tr><td>Kindergarten to grade 2</td><td>3–5 minutes</td><td>10–15 minutes</td></tr>
+				<tr><td>Grades 3 to 5</td><td>5–10 minutes</td><td>20 minutes</td></tr>
+				<tr><td>Grades 6 to 8</td><td>10 minutes</td><td>30 minutes or more</td></tr>
+			</tbody>
+		</table>
+	</div>
+	<p>
+		A simple rule: if the class reaches the goal three times in a row, add a few minutes. If they miss it twice, make
+		it shorter next time. Do it without a lecture. The new number is the message.
+	</p>
+
+	<h2>Free reward ideas.</h2>
+	<p>
+		The best rewards are for the whole class, free or nearly free, and quick to give. Avoid food and prizes you have to
+		buy every week. They get expensive fast, and students start working for the prize instead of the quiet.
+	</p>
+	<h3>Small rewards, each time the goal is reached.</h3>
+	<ul>
+		<li>The class picks the scene for the next session.</li>
+		<li>One minute of free talk at level 2 straight afterwards.</li>
+		<li>A marble in the class jar, or a point on a class chart.</li>
+		<li>You read one more page of the class book.</li>
+		<li>The class chooses the order of the next two activities.</li>
+	</ul>
+	<h3>Bigger rewards, when the jar or chart is full.</h3>
+	<ul>
+		<li>Ten minutes of a favourite class game.</li>
+		<li>A lesson outside, or a free-seating day.</li>
+		<li>Quiet music playing during independent work.</li>
+		<li>The class votes on a short video for Friday afternoon.</li>
+		<li>Students take turns leading the warm-up for a day.</li>
+	</ul>
+	<p>Ask the class to suggest rewards too. They care far more about rewards they chose themselves.</p>
+
+	<h2>Run it as a week-long challenge.</h2>
+	<ol>
+		<li><strong>Monday:</strong> run a short goal (5 minutes) during a quiet task to see where the class is.</li>
+		<li><strong>Every day:</strong> run one challenge in the same kind of lesson, such as silent reading or maths practice.</li>
+		<li>
+			<strong>Keep a tally</strong> of goals reached on the board. If you want to track progress, use
+			<strong>Copy summary</strong> after Stop and paste the numbers into your own notes. The meter does not store them.
+		</li>
+		<li><strong>Agree a class target</strong>, such as four goals out of five this week, for a bigger reward.</li>
+		<li><strong>Friday:</strong> look back together. What helped? Which lesson was hardest, and why?</li>
+	</ol>
+
+	<h2>Tips that keep it positive.</h2>
+	<ul>
+		<li>
+			<strong>Celebrate together and never single anyone out.</strong> The meter measures the room as a whole, and one
+			loud moment is nobody's fault alone.
+		</li>
+		<li>
+			<strong>Do not undo progress yourself.</strong> The clock never resets, so neither should you. Avoid “That's it,
+			we're starting again.”
+		</li>
+		<li>
+			<strong>Keep the chime off</strong> with young or anxious students. The paused clock is enough of a signal.
+		</li>
+		<li>
+			<strong>Match the level to the task.</strong> A level 0 goal during group work is a goal nobody can reach. See the
+			<a href="/voice-level-chart/">voice level chart</a> for which level fits which activity.
+		</li>
+		<li>
+			<strong>Mark the moment.</strong> When the goal is reached, a quick “Well done, everyone” is enough. Then carry on.
+		</li>
+	</ul>
+
+	<h2>When the challenge is not working.</h2>
+	<h3>The clock keeps pausing even though the class is fairly quiet.</h3>
+	<p>
+		The level may be too strict, or the device may read high. Check where the microphone is and adjust the fine-tune
+		slider. The <a href="/how-to-use-a-noise-meter-in-class/">teacher guide</a> walks through stopping false alarms.
+	</p>
+	<h3>One table is always the loud one.</h3>
+	<p>
+		Have a quiet word with that table later, away from the screen. Moving the device closer to them makes things worse,
+		because it will hear them louder than everyone else.
+	</p>
+	<h3>The class has lost interest.</h3>
+	<p>
+		Change something small: a new scene, a shorter goal, a different reward or a different lesson. Novelty does most of
+		the work. Take a week off the challenge if you need to and bring it back later.
+	</p>
+</GuidePage>

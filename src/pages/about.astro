@@ -1,0 +1,84 @@
+---
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Container from '../components/Container.astro';
+import Layout from '../layouts/Layout.astro';
+import { SITE_NAME } from '../site-config';
+---
+
+<Layout
+	title={`About ${SITE_NAME} — Free classroom noise meter`}
+	description={`What ${SITE_NAME} is, who it is for, and how it works. A free classroom noise meter with no accounts, no recording and no student data.`}
+>
+	<section class="relative overflow-hidden">
+		<div class="mesh-gradient pointer-events-none absolute inset-0 opacity-30" aria-hidden="true"></div>
+		<Container class="relative pt-4 pb-12 sm:pb-14">
+			<Breadcrumb items={[{ label: 'About' }]} />
+			<div class="mt-4 text-center">
+				<h1 class="text-display-xl font-semibold tracking-[-2.4px] text-ink">
+					About {SITE_NAME}
+				</h1>
+			</div>
+		</Container>
+	</section>
+
+	<section>
+		<Container class="pb-12 sm:pb-16">
+			<div class="space-y-8 text-body-md text-body leading-relaxed">
+			<div>
+				<h2 class="text-display-sm font-semibold tracking-[-0.6px] text-ink">What this is.</h2>
+				<p class="mt-2">
+					{SITE_NAME} is a free noise meter for classrooms. You open the page, tap Start and put it on
+					your projector or smartboard. Students see a simple traffic light that tells them when the
+					room is quiet, getting loud or too loud.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="text-display-sm font-semibold tracking-[-0.6px] text-ink">Who it is for.</h2>
+				<p class="mt-2">
+					It is made for teachers, mainly in kindergarten to grade 8, who want a quick visual cue for
+					noise without signing up for anything. It also works for libraries, study halls and
+					exam rooms.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="text-display-sm font-semibold tracking-[-0.6px] text-ink">Why it is free and simple.</h2>
+				<p class="mt-2">
+					Many classroom noise tools put a sign-in screen, theme picker or paywall in front of the
+					meter. Here the homepage is the meter. There are no accounts and no paid tier, and your
+					settings are saved in your own browser.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="text-display-sm font-semibold tracking-[-0.6px] text-ink">How it works.</h2>
+				<p class="mt-2">
+					When you tap Start, your browser asks for microphone access. The site then measures how loud
+					the room is many times a second, using the Web Audio API built into your browser. Each
+					measurement becomes a single loudness number on your device and the sound itself is
+					discarded straight away. It is never recorded, stored or uploaded.
+				</p>
+				<p class="mt-2">
+					Readings are estimates. Laptop, tablet and phone microphones are not calibrated instruments,
+					so the meter is a classroom behaviour tool, not a hearing-safety device. If it seems too
+					sensitive on your device, use the fine-tune slider in Settings.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="text-display-sm font-semibold tracking-[-0.6px] text-ink">For school IT staff.</h2>
+				<ul class="mt-2 list-disc space-y-1 pl-5">
+					<li>No accounts, log-ins or student data of any kind.</li>
+					<li>No audio is recorded or sent to a server. There is no backend.</li>
+					<li>Settings (theme, fine-tune, chosen microphone) are kept in the browser's localStorage only.</li>
+					<li>The site is a static page served over HTTPS by Cloudflare. Microphone access is limited to this site by a Permissions-Policy header.</li>
+				</ul>
+				<p class="mt-2">
+					Full details are on the <a href="/privacy/" class="text-link hover:text-link-deep underline">privacy page</a>.
+				</p>
+			</div>
+		</div>
+	</Container>
+	</section>
+</Layout>

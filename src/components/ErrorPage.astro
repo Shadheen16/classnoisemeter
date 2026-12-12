@@ -1,0 +1,50 @@
+---
+import Container from './Container.astro';
+import Logo from './Logo.astro';
+import Layout from '../layouts/Layout.astro';
+import { SITE_NAME } from '../site-config';
+
+interface Props {
+	code: string;
+	title: string;
+	message: string;
+	pageTitle?: string;
+	showLinks?: boolean;
+}
+
+const { code, title, message, pageTitle = `${title} — ${SITE_NAME}`, showLinks = true } = Astro.props;
+
+const pill =
+	'inline-flex h-12 items-center justify-center rounded-full px-5 text-body-md font-medium transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link';
+const secondary = `${pill} border border-hairline text-ink hover:bg-canvas-soft-2`;
+
+const links = [
+	{ href: '/about/', label: 'About' },
+	{ href: '/contact/', label: 'Contact' },
+];
+---
+
+<Layout title={pageTitle} description={message} noindex>
+	<section class="relative overflow-hidden">
+		<div class="mesh-gradient pointer-events-none absolute inset-0 opacity-30" aria-hidden="true"></div>
+		<Container class="relative py-20 text-center sm:py-28">
+			<a href="/" class="inline-flex flex-col items-center gap-2 text-ink focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-link" aria-label={`${SITE_NAME} home`}>
+				<Logo class="size-14" />
+				<span class="text-body-md font-semibold tracking-tight">{SITE_NAME}</span>
+			</a>
+
+			<p class="mt-10 font-mono text-display-xl font-semibold tracking-tight text-mute tabular-nums" aria-hidden="true">
+				{code}<span class="ml-2 text-body-lg font-normal">dB</span>
+			</p>
+			<p class="sr-only">Error {code}</p>
+
+			<h1 class="mt-4 text-display-lg font-semibold tracking-[-1.6px] text-ink">{title}</h1>
+			<p class="mx-auto mt-4 max-w-md text-body-lg text-body">{message}</p>
+
+			<div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+				<a href="/" class={`${pill} bg-ink text-canvas hover:bg-ink/85`}>Back to the noise meter</a>
+				{showLinks && links.map((l) => <a href={l.href} class={secondary}>{l.label}</a>)}
+			</div>
+		</Container>
+	</section>
+</Layout>

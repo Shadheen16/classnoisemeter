@@ -1,0 +1,21 @@
+---
+/**
+ * Living reef, for younger classes. The reef and its original sea turtle are
+ * drawn on the shared stage canvas by src/lib/scenes/reef.ts: the turtle
+ * glides when it's quiet, looks up when it gets loud and hides in its shell
+ * when it's too loud. This file is only the crisp, accessible text on top.
+ */
+import CurrentLevelIcon from '../CurrentLevelIcon.astro';
+import CurrentStateIcon from '../CurrentStateIcon.astro';
+---
+
+<div class="nm-scene tt" data-scene-id="turtles">
+	<p class="tt-banner nm-scene-ui">
+		<CurrentStateIcon />
+		<span data-nm-state-word></span>
+	</p>
+	<p class="nm-chip nm-chip--light nm-scene-ui">
+		<CurrentLevelIcon />
+		<span>Level <span data-nm-level-num></span> · <span data-nm-level-name></span></span>
+	</p>
+</div>

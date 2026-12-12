@@ -1,0 +1,167 @@
+---
+import GuidePage from '../components/GuidePage.astro';
+
+const faqs = [
+	{
+		q: 'Is calm mode a separate tool?',
+		a: 'No. It is the same free meter with the Constellation scene selected. The button on this page opens the meter with it already chosen, and the meter remembers your last scene on that device.',
+	},
+	{
+		q: 'Can I use calm mode during an exam?',
+		a: 'Yes, as long as your school or exam board allows a screen in the room. Use level 0 (Silent), keep the chime off and leave the quiet-time goal off so no countdown is shown.',
+	},
+	{
+		q: 'Can I hide the decibel number?',
+		a: 'It is hidden by default. Turn on Show decibels in Settings only if you want a small dB reading in the corner.',
+	},
+	{
+		q: 'Does calm mode make any sound?',
+		a: 'Only if you turn on Chime when too loud in Settings. It is off by default, and even when it is on it plays at most once every 10 seconds.',
+	},
+];
+---
+
+<GuidePage
+	title="Calm Noise Meter for Older Students and Exams"
+	description="A minimal classroom noise meter with no cartoons, for middle school, high school, exams and libraries. Free, projector-ready, no sign-up."
+	h1="Calm Noise Meter for Older Classes"
+	crumb="Calm mode"
+	path="/calm-mode/"
+	lede="The meter without cartoons: a dark, quiet screen with the voice level, one clear word and a slow field of stars. For grades 6–12, exams, libraries and study halls."
+	ctaHref="/?scene=calm"
+	ctaLabel="Open the meter in calm mode"
+	faqs={faqs}
+>
+	<h2>What calm mode shows.</h2>
+	<ul>
+		<li>
+			<strong>A dark sky with slowly drifting stars.</strong> When the room is quiet, the stars link up into a
+			constellation. As it gets louder, the links break and the stars drift apart and dim.
+		</li>
+		<li><strong>The voice level</strong> at the top, for example “Level 0 · Silent”, with its icon.</li>
+		<li><strong>One word with an icon:</strong> Quiet, Getting loud or Too loud.</li>
+		<li><strong>A slim bar</strong> showing how close the room is to the limit.</li>
+	</ul>
+	<p>
+		Nothing flashes, nothing speeds up and nothing makes a sound unless you turn the chime on. It is designed to be
+		glanced at, not watched. Nothing on the screen gets more exciting when the room gets louder, so there is no reason
+		to test it.
+	</p>
+
+	<h2>Who it is for.</h2>
+	<ul>
+		<li>Middle school and high school classes who would find cartoons childish.</li>
+		<li>Exam rooms and test sessions.</li>
+		<li>Libraries, study halls, homework clubs and revision sessions.</li>
+		<li>Students who find busy, colourful screens distracting.</li>
+		<li>Shared quiet spaces for adults too, such as a staff workroom.</li>
+	</ul>
+
+	<h2>Set up calm mode.</h2>
+	<ol>
+		<li>
+			<strong>Open the meter in calm mode</strong> with the button at the top of this page. Or open the meter and choose
+			<strong>Constellation</strong> under “Pick a scene”. Your choice is remembered on that device.
+		</li>
+		<li>
+			<strong>Pick the voice level.</strong> Level 0 (Silent) for exams and silent study, level 1 (Whisper) for
+			libraries and quiet work, level 2 or 3 for revision groups.
+		</li>
+		<li>
+			<strong>Check the settings.</strong> Chime off (the default), Show decibels off unless you want the number, and
+			Projector mode on if the screen looks washed out.
+		</li>
+		<li>
+			<strong>Tap Start while the room is settled.</strong> The meter listens to the room for 5 seconds to learn the
+			background noise. If you had to start it in a noisy room, press <kbd>R</kbd> once things are calm to check again.
+		</li>
+		<li>
+			<strong>Leave it in full screen.</strong> The controls hide after a few seconds and come back when you move the
+			mouse.
+		</li>
+	</ol>
+
+	<h2>Recommended settings.</h2>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr><th scope="col">Situation</th><th scope="col">Level</th><th scope="col">Chime</th><th scope="col">Quiet-time goal</th></tr>
+			</thead>
+			<tbody>
+				<tr><td>Exam or test</td><td>0 · Silent</td><td>Off</td><td>Off</td></tr>
+				<tr><td>Silent study or reading</td><td>0 or 1</td><td>Off</td><td>Optional, 20–30 min</td></tr>
+				<tr><td>Library</td><td>1 · Whisper</td><td>Off</td><td>Off</td></tr>
+				<tr><td>Revision groups</td><td>2 or 3</td><td>Off</td><td>Off</td></tr>
+				<tr><td>Class discussion</td><td>4 · Presenting</td><td>Off</td><td>Off</td></tr>
+			</tbody>
+		</table>
+	</div>
+
+	<h2>Using it in exams.</h2>
+	<ol>
+		<li>
+			<strong>Check the rules first.</strong> Follow your school's or exam board's rules on what may be shown in the room.
+			The meter shows only the level, one word, an icon and the stars. With the goal off, there is no countdown.
+		</li>
+		<li>
+			<strong>Place the screen to one side.</strong> Students and invigilators should be able to see it, but it should not
+			sit right in front of the desks where it pulls attention.
+		</li>
+		<li>
+			<strong>Use level 0 with the chime off.</strong> In an exam, a chime is more disruptive than the noise it is
+			reacting to.
+		</li>
+		<li>
+			<strong>Plug the laptop in.</strong> The meter asks the device to keep the screen awake while it runs, but a long
+			exam can drain a battery.
+		</li>
+		<li>
+			<strong>Start it before the exam begins</strong>, once students are seated and settled, so the room check hears the
+			quiet room.
+		</li>
+	</ol>
+
+	<h2>Using it in libraries and study halls.</h2>
+	<ul>
+		<li>Level 1 (Whisper) fits most libraries. Use level 0 for silent study zones.</li>
+		<li>Show it on a TV or screen near the study tables, where students can see it from their seats.</li>
+		<li>
+			Treat it as a shared signal. When the screen says Getting loud, students usually settle themselves, and staff do
+			not need to keep shushing.
+		</li>
+		<li>
+			Put the microphone among the tables, not at the help desk, so conversations at the desk do not count against the
+			students.
+		</li>
+	</ul>
+
+	<h2>Why there are no cartoons.</h2>
+	<p>
+		Older students respond better to clear information than to characters. A turtle hiding in its shell works
+		brilliantly with six-year-olds and feels patronising to fifteen-year-olds. Calm mode keeps the same core rules as the
+		rest of the meter: every state has a colour, a word and an icon, nothing flashes, and noise is never rewarded.
+	</p>
+	<p>
+		If you teach younger classes as well, keep the same bookmark and just switch scenes. The voice levels are the same in
+		every scene, and the <a href="/voice-level-chart/">voice level chart</a> works for every age.
+	</p>
+
+	<h2>Using the numbers with older students.</h2>
+	<p>
+		Turn on <strong>Show decibels</strong> in Settings and a small dB reading appears in the corner. This makes a good
+		starting point for a science lesson on sound:
+	</p>
+	<ul>
+		<li>Decibels are logarithmic. A rise of about 10 dB sounds roughly twice as loud.</li>
+		<li>Normal conversation is often around 60 dB. A quiet library is closer to 40 dB.</li>
+		<li>
+			The readings are estimates from an uncalibrated laptop or tablet microphone. The meter is a classroom tool, not a
+			hearing-safety instrument, and the fine-tune slider exists because every microphone differs.
+		</li>
+	</ul>
+	<p>
+		For set-up tips and how to stop false alarms, read
+		<a href="/how-to-use-a-noise-meter-in-class/">how to use a noise meter in class</a>. To turn quiet study into a
+		shared goal, try the <a href="/quiet-time-challenge/">quiet-time challenge</a>.
+	</p>
+</GuidePage>

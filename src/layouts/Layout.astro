@@ -1,0 +1,231 @@
+---
+import Container from '../components/Container.astro';
+import Logo from '../components/Logo.astro';
+import { TEACHER_PAGES } from '../lib/teacher-pages';
+import { GA_MEASUREMENT_ID, SITE_DOMAIN, SITE_NAME, SITE_URL } from '../site-config';
+import '../styles/global.css';
+
+interface Props {
+	title?: string;
+	description?: string;
+	/** Keep the page out of search results (error pages). */
+	noindex?: boolean;
+	/** Social preview image path (defaults to /og-image.png, rendered by `npm run brand`). */
+	ogImage?: string;
+	ogImageAlt?: string;
+	ogImageWidth?: number;
+	ogImageHeight?: number;
+}
+
+const {
+	title = `${SITE_NAME} — Free classroom noise meter`,
+	description = 'Free classroom noise meter for your projector or smartboard. Tap Start and let students see their noise. No account needed, and audio never leaves your device.',
+	noindex = false,
+	ogImage = '/og-image.png',
+	ogImageAlt = `${SITE_NAME}: free noise meter for your classroom, with voice levels 0 to 4`,
+	ogImageWidth = 1200,
+	ogImageHeight = 630,
+} = Astro.props;
+
+const pageUrl = new URL(Astro.url.pathname, Astro.site).href;
+const ogImageUrl = new URL(ogImage, Astro.site).href;
+const gaHost = new URL(SITE_URL).hostname;
+---
+
+<!doctype html>
+<html lang="en">
+	<head>
+		<meta charset="utf-8" />
+		<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+		<!-- Favicon -->
+		<link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+		<link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+		<link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+
+		<!-- PWA -->
+		<link rel="manifest" href="/manifest.webmanifest" />
+		<meta name="theme-color" content="#ffffff" data-default="#ffffff" media="(prefers-color-scheme: light)" />
+		<meta name="theme-color" content="#0a0a0a" data-default="#0a0a0a" media="(prefers-color-scheme: dark)" />
+
+		<!-- SEO -->
+		{noindex
+			? <meta name="robots" content="noindex" />
+			: <link rel="canonical" href={pageUrl} />}
+		<meta name="generator" content={Astro.generator} />
+		<meta name="description" content={description} />
+		<title>{title}</title>
+
+		<!-- Open Graph -->
+		<meta property="og:type" content="website" />
+		<meta property="og:site_name" content={SITE_DOMAIN} />
+		<meta property="og:locale" content="en_US" />
+		<meta property="og:url" content={pageUrl} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={ogImageUrl} />
+		<meta property="og:image:width" content={String(ogImageWidth)} />
+		<meta property="og:image:height" content={String(ogImageHeight)} />
+		<meta property="og:image:alt" content={ogImageAlt} />
+		<meta name="twitter:card" content="summary_large_image" />
+		<meta name="twitter:title" content={title} />
+		<meta name="twitter:description" content={description} />
+		<meta name="twitter:image" content={ogImageUrl} />
+		<meta name="twitter:image:alt" content={ogImageAlt} />
+
+		<!-- Font preload -->
+		<link rel="preload" href="/fonts/GeistSans.woff2" as="font" type="font/woff2" crossorigin />
+
+		<!-- Flash-free dark mode -->
+		<script is:inline>
+			(function(){
+				try {
+					var s = localStorage.getItem('cnm_theme');
+					var dark = s === 'dark' || (!s && matchMedia('(prefers-color-scheme:dark)').matches);
+					if (dark) document.documentElement.classList.add('dark');
+					if (s) {
+						var c = dark ? '#0a0a0a' : '#ffffff';
+						document.querySelectorAll('meta[name="theme-color"]').forEach(function(m){ m.content = c; });
+					}
+				} catch(e) {}
+			})();
+		</script>
+
+		<!-- GA4 with Consent Mode v2 — region-specific defaults. ID lives in src/site-config.ts. Only loads on the production hostname (SITE_URL), not localhost or previews. -->
+		<script is:inline define:vars={{ gaId: GA_MEASUREMENT_ID, gaHost }}>
+			if (gaId && location.hostname === gaHost) {
+				window.dataLayer = window.dataLayer || [];
+				var gtag = window.gtag = function(){ window.dataLayer.push(arguments); };
+
+				// EEA + GB + CH: deny everything. Rest of world: grant analytics, deny ads.
+				gtag('consent', 'default', {
+					analytics_storage: 'denied',
+					ad_storage: 'denied',
+					ad_user_data: 'denied',
+					ad_personalization: 'denied',
+					region: ['AT','BE','BG','HR','CY','CZ','DK','EE','FI','FR','DE','GR','HU','IE','IT','LV','LT','LU','MT','NL','PL','PT','RO','SK','SI','ES','SE','IS','LI','NO','GB','CH'],
+					wait_for_update: 500
+				});
+				gtag('consent', 'default', {
+					analytics_storage: 'granted',
+					ad_storage: 'denied',
+					ad_user_data: 'denied',
+					ad_personalization: 'denied'
+				});
+
+				gtag('js', new Date());
+				gtag('config', gaId);
+
+				var s = document.createElement('script');
+				s.async = true;
+				s.src = 'https://www.googletagmanager.com/gtag/js?id=' + gaId;
+				document.head.appendChild(s);
+			}
+		</script>
+	</head>
+	<body class="bg-canvas-soft font-sans text-body-md text-ink antialiased">
+		<header class="sticky top-0 z-40 print:hidden border-b border-hairline bg-canvas/95 backdrop-blur-sm">
+			<nav class="mx-auto flex h-14 max-w-6xl items-center justify-between px-4 sm:px-6" aria-label="Main">
+				<a href="/" class="flex items-center gap-1.5 text-body-sm font-semibold tracking-tight text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
+					<Logo />
+					{SITE_NAME}
+				</a>
+
+				<div class="flex items-center gap-4">
+				<a href="/voice-level-chart/" class="hidden text-body-sm text-body transition-colors hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link sm:inline">Voice level chart</a>
+
+				<!-- Theme toggle -->
+				<button
+					data-theme-toggle
+					type="button"
+					class="grid size-8 cursor-pointer place-items-center rounded-full border border-hairline text-body transition-colors hover:bg-canvas-soft-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+					aria-label="Toggle dark mode"
+				>
+					<!-- Sun (shown in dark mode) -->
+					<svg data-icon-sun class="hidden size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+						<circle cx="8" cy="8" r="3" />
+						<path d="M8 1v2M8 13v2M1 8h2M13 8h2M3.05 3.05l1.41 1.41M11.54 11.54l1.41 1.41M3.05 12.95l1.41-1.41M11.54 4.46l1.41-1.41" />
+					</svg>
+					<!-- Moon (shown in light mode) -->
+					<svg data-icon-moon class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round">
+						<path d="M13.9 10.5A6 6 0 015.5 2.1 6 6 0 1013.9 10.5z" />
+					</svg>
+				</button>
+				</div>
+			</nav>
+		</header>
+
+		<script>
+			// ═══════ Theme toggle ═══════
+			const themeBtn = document.querySelector<HTMLButtonElement>('[data-theme-toggle]')!;
+			const sunIcon = themeBtn.querySelector('[data-icon-sun]')!;
+			const moonIcon = themeBtn.querySelector('[data-icon-moon]')!;
+
+			function syncThemeIcons() {
+				const isDark = document.documentElement.classList.contains('dark');
+				sunIcon.classList.toggle('hidden', !isDark);
+				moonIcon.classList.toggle('hidden', isDark);
+				// Browser chrome colour: media-query defaults follow the OS; an explicit
+				// toggle choice overrides both tags so the bar matches the page.
+				let stored: string | null = null;
+				try { stored = localStorage.getItem('cnm_theme'); } catch {}
+				document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]').forEach((m) => {
+					m.content = stored ? (isDark ? '#0a0a0a' : '#ffffff') : (m.dataset.default ?? m.content);
+				});
+			}
+			syncThemeIcons();
+
+			themeBtn.addEventListener('click', () => {
+				const isDark = document.documentElement.classList.toggle('dark');
+				try { localStorage.setItem('cnm_theme', isDark ? 'dark' : 'light'); } catch {}
+				syncThemeIcons();
+				// Notify components that need to re-resolve CSS custom properties
+				document.dispatchEvent(new CustomEvent('themechange'));
+			});
+
+			// Also react to OS-level changes when no stored preference
+			matchMedia('(prefers-color-scheme: dark)').addEventListener('change', (e) => {
+				try { if (localStorage.getItem('cnm_theme')) return; } catch {}
+				document.documentElement.classList.toggle('dark', e.matches);
+				syncThemeIcons();
+				document.dispatchEvent(new CustomEvent('themechange'));
+			});
+		</script>
+		<main id="main">
+			<slot />
+		</main>
+		<footer class="border-t border-hairline bg-canvas print:hidden">
+			<Container class="py-10">
+				<div class="text-center">
+					<p class="font-mono text-caption text-mute uppercase">Classroom</p>
+					<div class="mt-3 flex flex-wrap justify-center gap-x-6 gap-y-2">
+						<a href="/" class="text-body-sm text-body hover:text-ink transition-colors">Noise meter</a>
+						{TEACHER_PAGES.map(({ href, title }) => (
+							<a href={href} class="text-body-sm text-body hover:text-ink transition-colors">{title}</a>
+						))}
+					</div>
+				</div>
+				<nav aria-label="Site information" class="mt-8 flex flex-wrap items-center justify-center gap-x-2 gap-y-1">
+					<a href="/about/" class="py-1 text-caption text-body hover:text-ink transition-colors">About</a>
+					<span aria-hidden="true" class="text-caption text-mute">·</span>
+					<a href="/privacy/" class="py-1 text-caption text-body hover:text-ink transition-colors">Privacy</a>
+					<span aria-hidden="true" class="text-caption text-mute">·</span>
+					<a href="/terms/" class="py-1 text-caption text-body hover:text-ink transition-colors">Terms</a>
+					<span aria-hidden="true" class="text-caption text-mute">·</span>
+					<a href="/contact/" class="py-1 text-caption text-body hover:text-ink transition-colors">Contact</a>
+					<span aria-hidden="true" class="text-caption text-mute">·</span>
+					<a href="/#faq" class="py-1 text-caption text-body hover:text-ink transition-colors">FAQ</a>
+				</nav>
+				<div class="mt-8 border-t border-hairline pt-6 text-center">
+					<p class="font-mono text-caption text-mute">© {new Date().getFullYear()} {SITE_DOMAIN}. All rights reserved.</p>
+				</div>
+			</Container>
+		</footer>
+		<!-- Service worker — production only -->
+		<script is:inline>
+			if ('serviceWorker' in navigator && location.hostname !== 'localhost') {
+				navigator.serviceWorker.register('/sw.js');
+			}
+		</script>
+	</body>
+</html>

@@ -1,0 +1,25 @@
+---
+/**
+ * Constellation: minimal scene for older students, exams and libraries.
+ * The drifting stars are drawn on the shared stage canvas by
+ * src/lib/scenes/constellation.ts; the text and limit bar sit on top. No cartoons.
+ */
+import CurrentLevelIcon from '../CurrentLevelIcon.astro';
+import CurrentStateIcon from '../CurrentStateIcon.astro';
+---
+
+<div class="nm-scene cs" data-scene-id="calm">
+	<p class="cs-level nm-scene-ui">
+		<CurrentLevelIcon />
+		<span>Level <span data-nm-level-num></span> · <span data-nm-level-name></span></span>
+	</p>
+	<p class="cs-word nm-scene-ui">
+		<CurrentStateIcon />
+		<span data-nm-state-word></span>
+	</p>
+	<div class="cs-bar nm-scene-ui" aria-hidden="true">
+		<span class="cs-bar-fill"></span>
+		<span class="cs-bar-limit"></span>
+		<span class="cs-bar-label">Limit</span>
+	</div>
+</div>

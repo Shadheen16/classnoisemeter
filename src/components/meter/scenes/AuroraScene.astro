@@ -1,0 +1,20 @@
+---
+/**
+ * Aurora, the main meter: colour clouds and a rising liquid, drawn on the shared
+ * stage canvas by src/lib/scenes/aurora.ts. This file is only the crisp,
+ * accessible text on top: the state word + icon and the voice level.
+ */
+import CurrentLevelIcon from '../CurrentLevelIcon.astro';
+import CurrentStateIcon from '../CurrentStateIcon.astro';
+---
+
+<div class="nm-scene au" data-scene-id="aurora">
+	<p class="tt-banner nm-scene-ui">
+		<CurrentStateIcon />
+		<span data-nm-state-word></span>
+	</p>
+	<p class="nm-chip nm-chip--light nm-scene-ui">
+		<CurrentLevelIcon />
+		<span>Level <span data-nm-level-num></span> · <span data-nm-level-name></span></span>
+	</p>
+</div>

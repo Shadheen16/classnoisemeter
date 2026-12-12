@@ -1,0 +1,261 @@
+---
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Container from '../components/Container.astro';
+import Faq from '../components/Faq.astro';
+import RelatedGuides from '../components/RelatedGuides.astro';
+import VoiceLevelPoster from '../components/VoiceLevelPoster.astro';
+import Layout from '../layouts/Layout.astro';
+import { VOICE_LEVELS } from '../lib/voice-levels';
+
+const title = 'Classroom Voice Level Chart – Free Printable (0–4)';
+const description =
+	'Free printable classroom voice level chart from 0 (silent) to 4 (presenting), matched to our free noise meter. Download, print and teach it in minutes.';
+
+const POSTER_PNG = '/images/classroom-voice-level-chart.png';
+/** 620 px copy for phones (both written by `npm run poster`). */
+const POSTER_PNG_SMALL = '/images/classroom-voice-level-chart-620.png';
+
+const cues = [
+	'Voices off',
+	'Only your neighbour hears',
+	'Talk with your partner',
+	'Your table hears you',
+	'The whole room hears you',
+];
+
+const teachSteps = [
+	{
+		title: 'Introduce one level at a time.',
+		body: 'Start with 0 and 1 on the first day, then add one new level each day. Five levels in one lesson is too many for most classes.',
+	},
+	{
+		title: 'Model it, then let them try.',
+		body: 'Say a sentence at the level yourself. Ask two students to show it, then the whole class. Point out what it should sound like from across the room.',
+	},
+	{
+		title: 'Practise with the meter.',
+		body: 'Open the meter at that level and let the class experiment for a minute. They quickly learn where Quiet ends and Getting loud begins.',
+	},
+	{
+		title: 'Use the number as your signal.',
+		body: 'Before each activity, hold up fingers or point to the number on the chart: “This is a level 2 task.” Then set the meter to the same number.',
+	},
+	{
+		title: 'Review it after breaks.',
+		body: 'Go over the levels again after long weekends and holidays, and whenever a new student joins. Two minutes is enough.',
+	},
+];
+
+const faqs = [
+	{
+		q: 'Can I print the chart in black and white?',
+		a: 'Yes. All text is dark on light backgrounds, and each level also has a big number, an icon and volume bars, so it reads clearly without colour.',
+	},
+	{
+		q: 'Does it fit A4 and US Letter paper?',
+		a: 'Yes. Press Print and the poster scales to fit one page of either size. For a bigger poster, download the PNG and print it at a copy shop, or use your printer’s poster or tiling option.',
+	},
+	{
+		q: 'How do I get a PDF of the chart?',
+		a: 'Press Print, then choose Save as PDF (or Microsoft Print to PDF) as the printer. You get a one-page PDF you can share with colleagues or save to your drive.',
+	},
+	{
+		q: 'Why does the chart go from 0 to 4?',
+		a: 'Five levels are easy for young students to remember, and each one matches a common activity: tests, quiet work, pair work, group work and presenting. The free <a href="/">noise meter</a> uses the same five levels, so the chart and the screen always agree.',
+	},
+	{
+		q: 'Can I share the chart with other teachers?',
+		a: 'Yes. Print it, put it in your class materials or send colleagues the link to this page. Please do not sell it or remove the web address.',
+	},
+];
+---
+
+<Layout
+	title={title}
+	description={description}
+	ogImage={POSTER_PNG}
+	ogImageAlt="Free printable classroom voice level chart 0 to 4"
+	ogImageWidth={1240}
+	ogImageHeight={1753}
+>
+	<section class="relative overflow-hidden print:hidden">
+		<div class="mesh-gradient pointer-events-none absolute inset-0 opacity-30" aria-hidden="true"></div>
+		<Container class="relative pt-4 pb-10 sm:pb-12">
+			<Breadcrumb items={[{ label: 'Voice level chart' }]} />
+			<div class="mt-4 text-center">
+				<h1 class="text-display-lg font-semibold tracking-[-1.28px] text-ink sm:text-display-xl sm:tracking-[-2.4px]">
+					Classroom Voice Level Chart (Free Printable)
+				</h1>
+				<p class="mx-auto mt-4 max-w-xl text-body-md text-body">
+					A colourful 0–4 voice level poster that matches our free classroom noise meter. Print it for the wall,
+					teach it in a few short lessons, then set the meter to the same number.
+				</p>
+			</div>
+		</Container>
+	</section>
+
+	<!-- Poster -->
+	<section>
+		<Container class="pb-12 sm:pb-16">
+			<div class="grid items-start gap-8 rounded-lg bg-canvas p-5 shadow-card sm:grid-cols-2 sm:p-8 print:block print:bg-transparent print:p-0 print:shadow-none">
+				<img
+					src={POSTER_PNG}
+					srcset={`${POSTER_PNG_SMALL} 620w, ${POSTER_PNG} 1240w`}
+					sizes="(min-width: 640px) 384px, calc(100vw - 72px)"
+					width="1240"
+					height="1753"
+					alt="Free printable classroom voice level chart 0 to 4"
+					class="mx-auto w-full max-w-sm rounded-md shadow-hairline print:hidden"
+					fetchpriority="high"
+				/>
+
+				<!-- Vector copy of the poster: used for printing and the high-resolution PNG. -->
+				<div class="hidden print:block" aria-hidden="true">
+					<VoiceLevelPoster class="poster-print mx-auto block" />
+				</div>
+
+				<div class="print:hidden">
+					<h2 class="text-display-sm font-semibold tracking-[-0.6px] text-ink">What’s on the poster.</h2>
+					<ul class="mt-3 space-y-2 text-body-sm text-body">
+						{VOICE_LEVELS.map((l) => (
+							<li><span class="font-semibold text-ink">{l.id} {l.name}</span>: {cues[l.id].toLowerCase()}. For {l.useFor.toLowerCase()}.</li>
+						))}
+						<li>
+							<span class="font-semibold text-ink">Meter limit</span>: each level shows the dB above which the meter
+							says Too loud ({VOICE_LEVELS.map((l) => l.limit).join(', ')} dB). These are estimates and vary by device.
+						</li>
+					</ul>
+
+					<div class="mt-6 flex flex-col gap-3 sm:flex-row sm:flex-wrap">
+						<button
+							type="button"
+							data-poster-print
+							class="inline-flex h-12 cursor-pointer items-center justify-center rounded-full bg-ink px-6 text-body-md font-medium text-canvas transition-colors hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+						>
+							Print
+						</button>
+						<a
+							href={POSTER_PNG}
+							download="classroom-voice-level-chart.png"
+							data-poster-download
+							class="inline-flex h-12 items-center justify-center rounded-full border border-hairline-strong bg-canvas px-6 text-body-md font-medium text-ink transition-colors hover:bg-canvas-soft-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+						>
+							<span data-label>Download PNG</span>
+						</a>
+					</div>
+					<p class="mt-4 text-body-sm text-body">
+						Prints on one page of A4 or US Letter, in colour or black and white.
+						For a PDF copy, choose <strong class="font-semibold text-ink">Print</strong>, then <strong class="font-semibold text-ink">Save as PDF</strong>.
+					</p>
+					<p data-poster-status class="mt-2 min-h-5 text-body-sm text-mute" role="status" aria-live="polite"></p>
+				</div>
+			</div>
+		</Container>
+	</section>
+
+	<div class="print:hidden">
+		<!-- Levels table -->
+		<section class="border-t border-hairline bg-canvas">
+			<Container class="py-12 sm:py-16">
+				<h2 class="text-display-md font-semibold tracking-[-0.96px] text-ink">What each level means.</h2>
+				<p class="mt-3 text-body-md text-body">
+					Each level on the chart is also a setting in the meter. Open the meter at a level and it shows
+					Too loud when the room goes past that level’s limit.
+				</p>
+				<div class="relative mt-6 overflow-x-auto rounded-lg shadow-card">
+					<table class="w-full min-w-[560px] border-collapse bg-canvas text-left text-body-sm">
+						<thead class="bg-canvas-soft-2 text-ink">
+							<tr>
+								<th scope="col" class="px-4 py-3 font-semibold">Level</th>
+								<th scope="col" class="px-4 py-3 font-semibold">Use it for</th>
+								<th scope="col" class="px-4 py-3 font-semibold">Sounds like</th>
+								<th scope="col" class="px-4 py-3 font-semibold">Meter limit*</th>
+								<th scope="col" class="px-4 py-3 font-semibold"><span class="sr-only">Open the meter</span></th>
+							</tr>
+						</thead>
+						<tbody class="divide-y divide-hairline text-body">
+							{VOICE_LEVELS.map((l) => (
+								<tr>
+									<th scope="row" class="px-4 py-3 font-semibold text-ink">{l.id} · {l.name}</th>
+									<td class="px-4 py-3">{l.useFor}</td>
+									<td class="px-4 py-3">{cues[l.id]}</td>
+									<td class="px-4 py-3 font-mono">{l.limit} dB</td>
+									<td class="px-4 py-3">
+										<a href={`/?level=${l.id}`} class="whitespace-nowrap text-link underline hover:text-link-deep">
+											Open at level {l.id}
+										</a>
+									</td>
+								</tr>
+							))}
+						</tbody>
+					</table>
+				</div>
+				<p class="mt-3 text-caption text-mute">
+					*The meter shows Too loud above this level. Estimated dB from a laptop or tablet microphone; readings
+					vary by device. Adjust with Fine-tune in the meter’s settings if your room reads high or low.
+				</p>
+			</Container>
+		</section>
+
+		<!-- How to teach -->
+		<section class="border-t border-hairline bg-canvas-soft">
+			<Container class="py-12 sm:py-16">
+				<h2 class="text-display-md font-semibold tracking-[-0.96px] text-ink">How to teach voice levels.</h2>
+				<ol class="mt-8 space-y-4">
+					{teachSteps.map((s, i) => (
+						<li class="flex gap-4 rounded-lg bg-canvas p-5 shadow-card">
+							<span class="grid size-8 shrink-0 place-items-center rounded-full bg-ink font-mono text-caption text-canvas">{i + 1}</span>
+							<div>
+								<p class="text-body-md font-semibold text-ink">{s.title}</p>
+								<p class="mt-1 text-body-sm text-body">{s.body}</p>
+							</div>
+						</li>
+					))}
+				</ol>
+			</Container>
+		</section>
+
+		<!-- Chart + meter -->
+		<section class="border-t border-hairline bg-canvas">
+			<Container class="py-12 sm:py-16">
+				<div class="space-y-4 text-body-md text-body leading-relaxed">
+					<h2 class="text-display-md font-semibold tracking-[-0.96px] text-ink">Using the chart with the noise meter.</h2>
+					<p>
+						Put the poster next to your board or screen, where every student can see it. When you start an activity,
+						say the level out loud, point to it on the chart and set the meter to the same number.
+					</p>
+					<p>
+						The meter shows the level name and icon on screen the whole time, so students can check the chart and the
+						screen and see the same thing. When the room gets too loud, the screen changes colour and says Too loud,
+						and you can simply point back to the chart.
+					</p>
+					<p>
+						New to the meter? Read <a href="/how-to-use-a-noise-meter-in-class/" class="text-link underline hover:text-link-deep">how to use a noise meter in class</a>
+						for set-up tips, or try a <a href="/quiet-time-challenge/" class="text-link underline hover:text-link-deep">quiet-time challenge</a>
+						once the levels are familiar.
+					</p>
+				</div>
+			</Container>
+		</section>
+
+		<Faq faqs={faqs} />
+		<RelatedGuides current="/voice-level-chart/" />
+	</div>
+</Layout>
+
+<style is:global>
+	@media print {
+		@page {
+			margin: 10mm;
+		}
+		.poster-print {
+			width: auto;
+			height: 97vh;
+			max-width: 100%;
+		}
+	}
+</style>
+
+<script>
+	import '../scripts/poster-download';
+</script>

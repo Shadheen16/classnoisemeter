@@ -1,0 +1,11 @@
+---
+/** All five level icons; CSS shows the one matching the meter's data-level. */
+import { VOICE_LEVELS } from '../../lib/voice-levels';
+import VoiceLevelIcon from './VoiceLevelIcon.astro';
+---
+
+{VOICE_LEVELS.map((l) => (
+	<span class="nm-level-icon" data-for={l.id}>
+		<VoiceLevelIcon level={l.id} />
+	</span>
+))}

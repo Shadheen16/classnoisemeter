@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://classnoisemeter.com/sitemap-index.xml

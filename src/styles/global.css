@@ -1,0 +1,161 @@
+@import "tailwindcss";
+
+/* Self-hosted Geist variable fonts — no third-party requests. */
+@font-face {
+  font-family: "Geist";
+  src: url("/fonts/GeistSans.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+/* Arial resized to Geist's metrics, so text doesn't re-wrap (layout shift) when Geist arrives. */
+@font-face {
+  font-family: "Geist Fallback";
+  src: local("Arial");
+  ascent-override: 95.94%;
+  descent-override: 28.16%;
+  line-gap-override: 0%;
+  size-adjust: 104.76%;
+}
+@font-face {
+  font-family: "Geist Mono";
+  src: url("/fonts/GeistMono.woff2") format("woff2");
+  font-weight: 100 900;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* Design tokens (light + dark). */
+@theme {
+  --font-sans: Geist, "Geist Fallback", Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+
+  --color-ink: #171717;
+  --color-body: #4d4d4d;
+  --color-mute: #737373;
+  --color-hairline: #ebebeb;
+  --color-hairline-strong: #a1a1a1;
+  --color-canvas: #ffffff;
+  --color-canvas-soft: #fafafa;
+  --color-canvas-soft-2: #f5f5f5;
+  --color-link: #0070f3;
+  --color-link-deep: #0761d1;
+  --color-link-soft: #d3e5ff;
+  --color-error: #ee0000;
+  --color-error-soft: #f7d4d6;
+  --color-error-deep: #c50000;
+  --color-warning: #f5a623;
+  --color-warning-soft: #ffefcf;
+  --color-warning-deep: #ab570a;
+
+  /* Zone colours — WCAG AA on both white and near-black surfaces. */
+  --color-zone-safe: #15803d;
+  --color-zone-safe-soft: #dcfce7;
+  --color-zone-safe-fill: #22c55e;
+  --color-zone-caution: #b45309;
+  --color-zone-caution-soft: #fef3c7;
+  --color-zone-caution-fill: #f59e0b;
+  --color-zone-danger: #b91c1c;
+  --color-zone-danger-soft: #fee2e2;
+  --color-zone-danger-fill: #ef4444;
+
+  --text-display-xl: 48px;
+  --text-display-xl--line-height: 48px;
+  --text-display-xl--letter-spacing: -2.4px;
+  --text-display-xl--font-weight: 600;
+  --text-display-lg: 32px;
+  --text-display-lg--line-height: 40px;
+  --text-display-lg--letter-spacing: -1.28px;
+  --text-display-lg--font-weight: 600;
+  --text-display-md: 24px;
+  --text-display-md--line-height: 32px;
+  --text-display-md--letter-spacing: -0.96px;
+  --text-display-md--font-weight: 600;
+  --text-display-sm: 20px;
+  --text-display-sm--line-height: 28px;
+  --text-display-sm--letter-spacing: -0.6px;
+  --text-display-sm--font-weight: 600;
+  --text-body-lg: 18px;
+  --text-body-lg--line-height: 28px;
+  --text-body-md: 16px;
+  --text-body-md--line-height: 24px;
+  --text-body-sm: 14px;
+  --text-body-sm--line-height: 20px;
+  --text-body-sm--letter-spacing: -0.28px;
+  --text-caption: 12px;
+  --text-caption--line-height: 16px;
+  --text-code: 13px;
+  --text-code--line-height: 20px;
+
+  /* Stacked shadows: inset hairline + small layered offsets. */
+  --shadow-hairline: 0 0 0 1px #00000014;
+  --shadow-card: 0 0 0 1px #00000014, 0px 2px 2px #0000000a, 0px 8px 8px -8px #0000000a;
+  --shadow-float: 0 0 0 1px #00000014, 0px 2px 2px #0000000a, 0px 8px 16px -4px #0000000a;
+}
+
+/* Hero-scale mesh gradient: develop → preview → ship pairs as one object. */
+@utility mesh-gradient {
+  background:
+    radial-gradient(40% 55% at 18% 30%, #007cf0 0%, transparent 70%),
+    radial-gradient(35% 50% at 34% 62%, #00dfd8 0%, transparent 70%),
+    radial-gradient(38% 55% at 52% 28%, #7928ca 0%, transparent 70%),
+    radial-gradient(34% 50% at 66% 60%, #ff0080 0%, transparent 70%),
+    radial-gradient(36% 52% at 82% 32%, #ff4d4d 0%, transparent 70%),
+    radial-gradient(32% 48% at 90% 66%, #f9cb28 0%, transparent 70%);
+  filter: blur(64px) saturate(1.1);
+
+  .dark & {
+    opacity: 0.15;
+    filter: blur(80px) saturate(0.7);
+  }
+}
+
+/* ═══════ Dark mode token overrides ═══════ */
+/* Applied via .dark class on <html>. All pairs pass WCAG AA (4.5:1). */
+.dark {
+  --color-ink: #ededed;
+  --color-body: #a1a1a1;
+  --color-mute: #8a8a8a;
+  --color-hairline: #2e2e2e;
+  --color-hairline-strong: #525252;
+  --color-canvas: #0a0a0a;
+  --color-canvas-soft: #111111;
+  --color-canvas-soft-2: #1a1a1a;
+  --color-link: #3b9eff;
+  --color-link-deep: #6db8ff;
+  --color-link-soft: #0c2d4d;
+  --color-error: #ff4d4d;
+  --color-error-soft: #3b1113;
+  --color-error-deep: #ff8080;
+  --color-warning: #f5a623;
+  --color-warning-soft: #332008;
+  --color-warning-deep: #f5c162;
+
+  --color-zone-safe: #4ade80;
+  --color-zone-safe-soft: #0d2618;
+  --color-zone-safe-fill: #22c55e;
+  --color-zone-caution: #fbbf24;
+  --color-zone-caution-soft: #2a1f05;
+  --color-zone-caution-fill: #f59e0b;
+  --color-zone-danger: #f87171;
+  --color-zone-danger-soft: #2d0f0f;
+  --color-zone-danger-fill: #ef4444;
+
+  --shadow-hairline: 0 0 0 1px #ffffff14;
+  --shadow-card: 0 0 0 1px #ffffff14, 0px 2px 2px #0000003a, 0px 8px 8px -8px #0000003a;
+  --shadow-float: 0 0 0 1px #ffffff14, 0px 2px 2px #0000003a, 0px 8px 16px -4px #0000003a;
+
+  color-scheme: dark;
+}
+
+@layer base {
+  ::selection {
+    background-color: var(--color-ink);
+    color: #f2f2f2;
+  }
+
+  .dark ::selection {
+    background-color: var(--color-ink);
+    color: #0a0a0a;
+  }
+}

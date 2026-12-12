@@ -1,0 +1,23 @@
+---
+/** Primary pill link back to the meter, optionally with URL params (e.g. /?scene=calm). */
+interface Props {
+	href?: string;
+	label?: string;
+	class?: string;
+}
+
+const { href = '/', label = 'Open the noise meter', class: className } = Astro.props;
+---
+
+<a
+	href={href}
+	class:list={[
+		'inline-flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-body-md font-medium text-canvas transition-colors hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link print:hidden',
+		className,
+	]}
+>
+	{label}
+	<svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+		<path d="M3 8h10M9 4l4 4-4 4" />
+	</svg>
+</a>

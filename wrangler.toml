@@ -1,0 +1,12 @@
+name = "classnoisemeter"
+compatibility_date = "2026-11-27"
+
+# Static site: Workers serves ./dist directly, no Worker script.
+[assets]
+directory = "./dist"
+html_handling = "auto-trailing-slash"
+not_found_handling = "404-page"
+
+[[routes]]
+pattern = "classnoisemeter.com"
+custom_domain = true

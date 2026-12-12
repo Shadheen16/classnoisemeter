@@ -1,0 +1,23 @@
+---
+import CurrentLevelIcon from '../CurrentLevelIcon.astro';
+import CurrentStateIcon from '../CurrentStateIcon.astro';
+import StateIcon from '../StateIcon.astro';
+---
+
+<div class="nm-scene ts" data-scene-id="traffic">
+	<div class="ts-housing" aria-hidden="true">
+		<span class="ts-lamp" data-for="too-loud"><StateIcon state="too-loud" /></span>
+		<span class="ts-lamp" data-for="loud"><StateIcon state="loud" /></span>
+		<span class="ts-lamp" data-for="quiet"><StateIcon state="quiet" /></span>
+	</div>
+	<div class="ts-text nm-scene-ui">
+		<p class="nm-chip">
+			<CurrentLevelIcon />
+			<span>Level <span data-nm-level-num></span> · <span data-nm-level-name></span></span>
+		</p>
+		<p class="ts-word">
+			<CurrentStateIcon />
+			<span data-nm-state-word></span>
+		</p>
+	</div>
+</div>

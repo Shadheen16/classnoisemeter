@@ -1,0 +1,159 @@
+---
+/**
+ * Shared layout for teacher guide pages: breadcrumb, H1, lede, meter CTA,
+ * the guide text (slot, styled as reading prose), FAQ and related pages.
+ */
+import Breadcrumb from './Breadcrumb.astro';
+import Container from './Container.astro';
+import Faq from './Faq.astro';
+import MeterCta from './MeterCta.astro';
+import RelatedGuides from './RelatedGuides.astro';
+import Layout from '../layouts/Layout.astro';
+
+interface Props {
+	title: string;
+	description: string;
+	h1: string;
+	/** Breadcrumb label for this page. */
+	crumb: string;
+	/** This page's path, e.g. /calm-mode/ (left out of the related list). */
+	path: string;
+	lede: string;
+	ctaHref?: string;
+	ctaLabel?: string;
+	faqs: { q: string; a: string }[];
+}
+
+const { title, description, h1, crumb, path, lede, ctaHref = '/', ctaLabel, faqs } = Astro.props;
+---
+
+<Layout title={title} description={description}>
+	<section class="relative overflow-hidden">
+		<div class="mesh-gradient pointer-events-none absolute inset-0 opacity-30" aria-hidden="true"></div>
+		<Container class="relative pt-4 pb-10 sm:pb-12">
+			<Breadcrumb items={[{ label: crumb }]} />
+			<div class="mt-4 text-center">
+				<h1 class="text-display-lg font-semibold tracking-[-1.28px] text-ink sm:text-display-xl sm:tracking-[-2.4px]">{h1}</h1>
+				<p class="mx-auto mt-4 max-w-xl text-body-lg text-body">{lede}</p>
+				<MeterCta href={ctaHref} label={ctaLabel} class="mt-6" />
+			</div>
+		</Container>
+	</section>
+
+	<section>
+		<Container class="pb-12 sm:pb-16">
+			<article class="guide-prose rounded-lg bg-canvas p-5 shadow-card sm:p-10">
+				<slot />
+			</article>
+		</Container>
+	</section>
+
+	<Faq faqs={faqs} />
+	<RelatedGuides current={path} />
+</Layout>
+
+<style>
+	.guide-prose {
+		color: var(--color-body);
+		font-size: var(--text-body-md);
+		line-height: 1.7;
+	}
+	.guide-prose :global(h2) {
+		margin-top: 2.75rem;
+		color: var(--color-ink);
+		font-size: var(--text-display-md);
+		line-height: var(--text-display-md--line-height);
+		letter-spacing: var(--text-display-md--letter-spacing);
+		font-weight: 600;
+	}
+	.guide-prose :global(h2:first-child) {
+		margin-top: 0;
+	}
+	.guide-prose :global(h3) {
+		margin-top: 1.75rem;
+		color: var(--color-ink);
+		font-size: var(--text-body-lg);
+		line-height: var(--text-body-lg--line-height);
+		font-weight: 600;
+	}
+	.guide-prose :global(p),
+	.guide-prose :global(ul),
+	.guide-prose :global(ol),
+	.guide-prose :global(table) {
+		margin-top: 0.875rem;
+	}
+	.guide-prose :global(ul) {
+		list-style: disc;
+		padding-left: 1.4rem;
+	}
+	.guide-prose :global(ol) {
+		list-style: decimal;
+		padding-left: 1.4rem;
+	}
+	.guide-prose :global(li + li) {
+		margin-top: 0.5rem;
+	}
+	.guide-prose :global(li::marker) {
+		color: var(--color-mute);
+		font-weight: 600;
+	}
+	.guide-prose :global(strong) {
+		color: var(--color-ink);
+		font-weight: 600;
+	}
+	.guide-prose :global(a) {
+		color: var(--color-link);
+		text-decoration: underline;
+		text-underline-offset: 2px;
+	}
+	.guide-prose :global(a:hover) {
+		color: var(--color-link-deep);
+	}
+	.guide-prose :global(kbd) {
+		display: inline-block;
+		min-width: 1.6em;
+		padding: 0 0.4em;
+		border: 1px solid var(--color-hairline-strong);
+		border-radius: 4px;
+		background: var(--color-canvas-soft);
+		color: var(--color-ink);
+		font-family: var(--font-mono);
+		font-size: 0.85em;
+		text-align: center;
+	}
+	.guide-prose :global(.table-wrap) {
+		overflow-x: auto;
+		margin-top: 0.875rem;
+	}
+	.guide-prose :global(table) {
+		width: 100%;
+		min-width: 480px;
+		border-collapse: collapse;
+		font-size: var(--text-body-sm);
+	}
+	.guide-prose :global(.table-wrap table) {
+		margin-top: 0;
+	}
+	.guide-prose :global(th),
+	.guide-prose :global(td) {
+		padding: 0.6rem 0.75rem;
+		border-bottom: 1px solid var(--color-hairline);
+		text-align: left;
+		vertical-align: top;
+	}
+	.guide-prose :global(thead th) {
+		color: var(--color-ink);
+		font-weight: 600;
+		background: var(--color-canvas-soft-2);
+	}
+	.guide-prose :global(.callout) {
+		margin-top: 1.25rem;
+		padding: 1rem 1.25rem;
+		border-left: 3px solid var(--color-ink);
+		border-radius: 0 6px 6px 0;
+		background: var(--color-canvas-soft-2);
+	}
+	.guide-prose :global(.callout p:first-child) {
+		margin-top: 0;
+	}
+</style>

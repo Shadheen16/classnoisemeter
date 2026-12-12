@@ -1,0 +1,854 @@
+/*
+ * Classroom noise meter: projected view.
+ * The controller only sets data attributes on .nm; everything visual here
+ * reacts to them:
+ *   data-phase   idle | learning | live | paused
+ *   data-state   quiet | loud | too-loud
+ *   data-level   0–4
+ *   data-scene   aurora | traffic | turtles | calm | goal
+ *   data-projector / data-showdb / data-fs   on | off
+ *   data-bar     shown | hidden
+ * Projected colours are fixed (independent of the site's light/dark theme)
+ * and every text pair meets WCAG AA. Nothing blinks or flashes.
+ * Aurora, reef and constellation art is drawn on .nm-canvas by
+ * src/scripts/scene-loop.ts; their text stays here as DOM above the canvas.
+ */
+
+/* ═══════ State colour tokens ═══════ */
+.nm {
+	/* Quiet */
+	--nm-fill: #166534; /* white text 7.1:1 */
+	--nm-on: #ffffff;
+	--nm-accent: #4ade80; /* on calm bg 10:1 */
+	--nm-scale: 1;
+	--nm-stroke: 3;
+	--nm-turtle-stroke: 2.5;
+	--nm-ink: #0f172a;
+	--nm-paper: #f8fafc;
+}
+.nm[data-state='loud'] {
+	--nm-fill: #f59e0b; /* near-black text 9.8:1 */
+	--nm-on: #1c1917;
+	--nm-accent: #fbbf24;
+}
+.nm[data-state='too-loud'] {
+	--nm-fill: #b91c1c; /* white text 6.5:1 */
+	--nm-on: #ffffff;
+	--nm-accent: #f87171;
+}
+
+/* Projector mode: brighter fills, bigger type, thicker lines, no dim greys. */
+.nm[data-projector='on'] {
+	--nm-fill: #15803d; /* white 5.0:1 */
+	--nm-accent: #86efac;
+	--nm-scale: 1.35;
+	--nm-stroke: 4;
+	--nm-turtle-stroke: 4;
+}
+.nm[data-projector='on'][data-state='loud'] {
+	--nm-fill: #facc15; /* black 14:1 */
+	--nm-on: #000000;
+	--nm-accent: #fde047;
+}
+.nm[data-projector='on'][data-state='too-loud'] {
+	--nm-fill: #dc2626; /* white 4.8:1 */
+	--nm-on: #ffffff;
+	--nm-accent: #fca5a5;
+}
+
+/* ═══════ Layout & phases ═══════ */
+.nm-stage {
+	position: relative;
+	height: min(72vh, 640px);
+	min-height: 360px;
+	border-radius: 16px;
+	overflow: hidden;
+	background: var(--nm-ink);
+	container-type: size;
+}
+.nm:not([data-phase='idle']) .nm-start {
+	display: none;
+}
+
+/* Before Start and after Stop: the scene idles behind the start panel or
+ * lesson summary, which float on top as a card. */
+.nm {
+	position: relative;
+}
+.nm[data-phase='idle'],
+.nm[data-phase='summary'] {
+	padding: clamp(10px, 3vw, 40px);
+	border-radius: 16px;
+	overflow: hidden;
+}
+.nm[data-phase='idle'] .nm-stage,
+.nm[data-phase='summary'] .nm-stage {
+	position: absolute;
+	inset: 0;
+	z-index: 0;
+	height: auto;
+	min-height: 0;
+}
+.nm-start,
+.nm-summary {
+	position: relative;
+	z-index: 1;
+	max-width: 768px;
+	margin-inline: auto;
+}
+.nm[data-phase='idle'] :is(.nm-scene-ui, .nm-bar),
+.nm[data-phase='summary'] :is(.nm-scene-ui, .nm-bar) {
+	display: none;
+}
+.nm-summary,
+.nm-print-only {
+	display: none;
+}
+.nm[data-phase='summary'] .nm-summary {
+	display: block;
+}
+
+/* Real fullscreen and the fill-the-window fallback (iPhone) */
+.nm:fullscreen,
+.nm.pseudo-fullscreen {
+	background: var(--nm-ink);
+	width: 100%;
+	height: 100%;
+}
+.nm.pseudo-fullscreen {
+	position: fixed;
+	inset: 0;
+	z-index: 60;
+	height: 100dvh;
+}
+.nm:fullscreen .nm-stage,
+.nm.pseudo-fullscreen .nm-stage {
+	height: 100%;
+	min-height: 0;
+	border-radius: 0;
+}
+html.nm-lock-scroll {
+	overflow: hidden;
+}
+
+/* ═══════ Shared bits ═══════ */
+.nm-icon {
+	fill: none;
+	stroke: currentColor;
+	stroke-width: var(--nm-stroke);
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.nm-icon .nm-fill {
+	fill: currentColor;
+	stroke: none;
+}
+
+.nm-scene {
+	display: none;
+	position: absolute;
+	inset: 0;
+}
+
+/* Shared canvas for the animated scenes (under the scene text) */
+.nm-canvas {
+	position: absolute;
+	inset: 0;
+	display: block;
+	width: 100%;
+	height: 100%;
+}
+.nm-canvas[hidden] {
+	display: none;
+}
+.nm[data-scene='aurora'] .nm-scene[data-scene-id='aurora'],
+.nm[data-scene='traffic'] .nm-scene[data-scene-id='traffic'],
+.nm[data-scene='turtles'] .nm-scene[data-scene-id='turtles'],
+.nm[data-scene='calm'] .nm-scene[data-scene-id='calm'],
+.nm[data-scene='goal'] .nm-scene[data-scene-id='goal'] {
+	display: flex;
+}
+
+/* Only the current level's icon and current state's icon are shown. */
+.nm-level-icon,
+.nm-state-icon {
+	display: none;
+}
+.nm[data-level='0'] .nm-level-icon[data-for='0'],
+.nm[data-level='1'] .nm-level-icon[data-for='1'],
+.nm[data-level='2'] .nm-level-icon[data-for='2'],
+.nm[data-level='3'] .nm-level-icon[data-for='3'],
+.nm[data-level='4'] .nm-level-icon[data-for='4'],
+.nm[data-state='quiet'] .nm-state-icon[data-for='quiet'],
+.nm[data-state='loud'] .nm-state-icon[data-for='loud'],
+.nm[data-state='too-loud'] .nm-state-icon[data-for='too-loud'] {
+	display: inline-flex;
+}
+.nm-level-icon svg,
+.nm-state-icon svg {
+	width: 100%;
+	height: 100%;
+}
+
+/* Level chip on a state-coloured background: inverted colours */
+.nm-chip {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45em;
+	border-radius: 999px;
+	padding: 0.3em 0.9em 0.3em 0.6em;
+	font-weight: 600;
+	font-size: calc(4.6cqmin * var(--nm-scale));
+	line-height: 1.2;
+	background: var(--nm-on);
+	color: var(--nm-fill);
+	transition:
+		background-color 0.6s ease,
+		color 0.6s ease;
+}
+.nm-chip .nm-level-icon {
+	width: 1.4em;
+	height: 1.4em;
+}
+.nm-chip--light {
+	background: #ffffff;
+	color: var(--nm-ink);
+	box-shadow: 0 0 0 0.35cqmin var(--nm-ink);
+}
+
+/* ═══════ Room check ═══════ */
+.nm-learning {
+	display: none;
+	position: absolute;
+	inset: 0;
+	z-index: 5;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 3cqmin;
+	padding: 6cqmin;
+	text-align: center;
+	background: var(--nm-ink);
+	color: var(--nm-paper);
+}
+.nm[data-phase='learning'] .nm-learning {
+	display: flex;
+}
+.nm-learning-ring {
+	width: 22cqmin;
+	height: 22cqmin;
+	transform: rotate(-90deg);
+}
+.nm-learning-ring circle {
+	fill: none;
+	stroke-width: 6;
+}
+.nm-learning-ring .track {
+	stroke: #334155;
+}
+.nm-learning-ring .progress {
+	stroke: #93c5fd;
+	stroke-linecap: round;
+	stroke-dasharray: 282.74;
+	stroke-dashoffset: calc(282.74 * (1 - var(--nm-progress, 0)));
+}
+.nm-learning-title {
+	font-size: calc(6.5cqmin * var(--nm-scale));
+	font-weight: 600;
+	line-height: 1.15;
+}
+.nm-learning-sub {
+	font-size: calc(3.6cqmin * var(--nm-scale));
+	color: #cbd5e1;
+}
+
+/* ═══════ Overlays: paused + decibels ═══════ */
+/* Paused: centred over a soft dim layer, so it never collides with the
+ * scene's banner. Sits under the goal clock and dB chip (z-index 4). */
+.nm-paused {
+	display: none;
+	position: absolute;
+	inset: 0;
+	z-index: 3;
+	align-items: center;
+	justify-content: center;
+	padding-bottom: 6cqmin; /* nudged up, clear of the control bar */
+	background: rgb(15 23 42 / 0.55);
+}
+.nm[data-phase='paused'] .nm-paused {
+	display: flex;
+}
+.nm-paused-pill {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.35em;
+	padding: 0.35em 1.1em 0.35em 0.8em;
+	border-radius: 999px;
+	background: var(--nm-ink);
+	color: #ffffff;
+	font-size: calc(7cqmin * var(--nm-scale));
+	font-weight: 700;
+	line-height: 1.1;
+	box-shadow: 0 0 0 0.5cqmin #ffffff;
+}
+.nm-paused-pill svg {
+	width: 1em;
+	height: 1em;
+}
+.nm-db {
+	display: none;
+	position: absolute;
+	z-index: 4;
+	background: var(--nm-ink);
+	color: #ffffff;
+	font-weight: 600;
+	border-radius: 999px;
+	top: 3cqmin;
+	right: 3cqmin;
+	padding: 0.3em 0.8em;
+	font-size: calc(3.6cqmin * var(--nm-scale));
+	font-variant-numeric: tabular-nums;
+}
+.nm[data-showdb='on'][data-phase='live'] .nm-db,
+.nm[data-showdb='on'][data-phase='paused'] .nm-db {
+	display: block;
+}
+
+/* ═══════ Scene: traffic light ═══════ */
+.ts {
+	align-items: center;
+	justify-content: center;
+	gap: 7cqmin;
+	padding: 6cqmin 6cqmin 14cqmin;
+	background: var(--nm-fill);
+	color: var(--nm-on);
+	transition:
+		background-color 0.6s ease,
+		color 0.6s ease;
+}
+.ts-housing {
+	display: flex;
+	flex-direction: column;
+	gap: 3cqmin;
+	padding: 3cqmin;
+	border-radius: 999px;
+	background: #111827;
+	box-shadow: 0 0 0 0.6cqmin #000000;
+}
+.ts-lamp {
+	display: grid;
+	place-items: center;
+	width: 19cqmin;
+	aspect-ratio: 1;
+	border-radius: 50%;
+	background: #374151;
+	color: #6b7280;
+	transition:
+		background-color 0.6s ease,
+		color 0.6s ease;
+}
+.nm[data-projector='on'] .ts-lamp {
+	background: #1f2937;
+	color: #374151;
+}
+.ts-lamp svg {
+	width: 58%;
+	height: 58%;
+}
+.nm[data-state='quiet'] .ts-lamp[data-for='quiet'] {
+	background: #22c55e;
+	color: #052e16;
+}
+.nm[data-state='loud'] .ts-lamp[data-for='loud'] {
+	background: #fbbf24;
+	color: #1c1917;
+}
+.nm[data-state='too-loud'] .ts-lamp[data-for='too-loud'] {
+	background: #ef4444;
+	color: #450a0a;
+}
+.ts-text {
+	display: flex;
+	flex-direction: column;
+	align-items: flex-start;
+	gap: 4cqmin;
+	min-width: 0;
+}
+.ts-word {
+	display: flex;
+	align-items: center;
+	gap: 0.25em;
+	font-size: calc(12cqmin * var(--nm-scale));
+	font-weight: 700;
+	line-height: 1;
+	letter-spacing: -0.02em;
+	text-wrap: balance;
+}
+.ts-word .nm-state-icon {
+	width: 1em;
+	height: 1em;
+	flex-shrink: 0;
+}
+@container (aspect-ratio < 1) {
+	.ts {
+		flex-direction: column;
+	}
+	.ts-housing {
+		flex-direction: row;
+	}
+	.ts-text {
+		align-items: center;
+		text-align: center;
+	}
+}
+
+/* ═══════ Scenes on the canvas: aurora + living reef ═══════
+ * The art is on .nm-canvas; these only place the state banner and level chip. */
+.au,
+.tt {
+	flex-direction: column;
+	align-items: center;
+	gap: 3cqmin;
+	padding: 5cqmin;
+}
+.tt-banner {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.3em;
+	padding: 0.25em 0.8em 0.25em 0.55em;
+	border-radius: 999px;
+	font-size: calc(9cqmin * var(--nm-scale));
+	font-weight: 700;
+	line-height: 1.1;
+	background: var(--nm-fill);
+	color: var(--nm-on);
+	box-shadow: 0 0 0 0.5cqmin var(--nm-ink);
+	transition:
+		background-color 1s ease,
+		color 1s ease;
+}
+.tt-banner .nm-state-icon {
+	width: 1em;
+	height: 1em;
+}
+
+/* ═══════ Scene: calm ═══════ */
+.cs {
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 5cqmin;
+	padding: 6cqmin 6cqmin 14cqmin;
+	color: var(--nm-paper);
+	text-align: center;
+}
+.cs-level {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.45em;
+	font-size: calc(5cqmin * var(--nm-scale));
+	font-weight: 500;
+	color: #cbd5e1;
+}
+.cs-level .nm-level-icon {
+	width: 1.3em;
+	height: 1.3em;
+}
+.cs-word {
+	display: inline-flex;
+	align-items: center;
+	gap: 0.25em;
+	font-size: calc(11cqmin * var(--nm-scale));
+	font-weight: 600;
+	line-height: 1;
+	color: var(--nm-accent);
+	transition: color 0.6s ease;
+}
+.cs-word .nm-state-icon {
+	width: 1em;
+	height: 1em;
+}
+.cs-bar {
+	position: relative;
+	width: min(80cqw, 140cqh);
+	height: 2.4cqmin;
+	border-radius: 999px;
+	background: #1e293b;
+}
+.cs-bar-fill {
+	position: absolute;
+	inset-block: 0;
+	left: 0;
+	width: calc(var(--nm-ratio, 0) * 100%);
+	border-radius: inherit;
+	background: var(--nm-accent);
+	transition:
+		width 0.3s linear,
+		background-color 0.6s ease;
+}
+/* Limit sits at 25 of the bar's 35 dB span */
+.cs-bar-limit {
+	position: absolute;
+	left: 71.43%;
+	top: 50%;
+	width: 0.6cqmin;
+	height: 6cqmin;
+	transform: translate(-50%, -50%);
+	border-radius: 999px;
+	background: var(--nm-paper);
+}
+.cs-bar-label {
+	position: absolute;
+	left: 71.43%;
+	top: calc(100% + 3.5cqmin);
+	transform: translateX(-50%);
+	font-size: calc(2.8cqmin * var(--nm-scale));
+	color: #cbd5e1;
+}
+
+/* ═══════ Scene: goal path ═══════ */
+.gs {
+	flex-direction: column;
+	align-items: center;
+	gap: 3cqmin;
+	padding: 5cqmin 5cqmin 12cqmin;
+	background: linear-gradient(#e0f2fe 0 26%, #dcfce7 26% 100%);
+}
+.gs-path {
+	flex: 1;
+	width: 100%;
+	min-height: 0;
+}
+.gs-trail-edge,
+.gs-trail {
+	fill: none;
+	stroke-linecap: round;
+	stroke-linejoin: round;
+}
+.gs-trail-edge {
+	stroke: #a8916a;
+	stroke-width: 96;
+}
+.gs-trail {
+	stroke: #f5e6c4;
+	stroke-width: 84;
+}
+.gs-start {
+	fill: #ffffff;
+	stroke: #1f2937;
+	stroke-width: calc(var(--nm-turtle-stroke) * 1.6);
+}
+.gs-stone {
+	fill: #fafaf9;
+	stroke: #57534e;
+	stroke-width: calc(var(--nm-turtle-stroke) * 1.6);
+	transition:
+		fill 0.6s ease,
+		opacity 0.6s ease;
+}
+.gs-stone.is-filled {
+	fill: #38bdf8;
+	stroke: #0c4a6e;
+}
+.gs-stone.is-next {
+	stroke-dasharray: 10 8;
+	stroke: #1f2937;
+}
+/* Too loud: the next stone dims and waits */
+.nm[data-state='too-loud'] .gs-stone.is-next {
+	opacity: 0.4;
+}
+.gs-flag-pole {
+	stroke: #1f2937;
+	stroke-width: 7;
+	stroke-linecap: round;
+}
+.gs-flag-cloth {
+	fill: #6366f1;
+	stroke: #1f2937;
+	stroke-width: calc(var(--nm-turtle-stroke) * 1.6);
+	stroke-linejoin: round;
+}
+.nm[data-projector='on'] .gs-stone.is-filled {
+	fill: #0ea5e9;
+}
+
+/* ═══════ Quiet-time goal countdown (all scenes, when a goal is set) ═══════
+ * Top-left corner, mirroring the dB chip top-right, so it never meets the
+ * centred state banner. Counts down; dims (no flashing) while it's held. */
+.nm {
+	--nm-goal-size: calc(8cqmin * var(--nm-scale));
+	/* top offset + pill height (font + 2 × 0.25em padding) + gap */
+	--nm-goal-room: calc(3cqmin + var(--nm-goal-size) * 1.5 + 3cqmin);
+}
+.nm-goal {
+	display: none;
+	position: absolute;
+	z-index: 4;
+	top: 3cqmin;
+	left: 3cqmin;
+	padding: 0.25em 0.45em;
+	border-radius: 0.35em;
+	background: var(--nm-ink);
+	color: #ffffff; /* 17:1 on ink */
+	font-size: var(--nm-goal-size);
+	font-weight: 800;
+	line-height: 1;
+	letter-spacing: -0.01em;
+	font-variant-numeric: tabular-nums;
+	white-space: nowrap;
+	transition: opacity 0.6s ease;
+}
+.nm[data-goal='on'][data-phase='live'] .nm-goal,
+.nm[data-goal='on'][data-phase='paused'] .nm-goal {
+	display: block;
+}
+.nm[data-goal-hold='on'] .nm-goal {
+	opacity: 0.65;
+}
+/* Portrait: the corner overlaps the centred content, so push it down. */
+@container (aspect-ratio < 1) {
+	.nm[data-goal='on'] .au,
+	.nm[data-goal='on'] .tt,
+	.nm[data-goal='on'] .gs,
+	.nm[data-goal='on'] .ts,
+	.nm[data-goal='on'] .cs {
+		padding-top: var(--nm-goal-room);
+	}
+}
+
+/* ═══════ Goal celebration: calm, silent, no flashing ═══════ */
+.nm-celebrate {
+	position: absolute;
+	inset: 0;
+	z-index: 8;
+	display: flex;
+	flex-direction: column;
+	align-items: center;
+	justify-content: center;
+	gap: 2.5cqmin;
+	padding: 6cqmin;
+	text-align: center;
+	background: var(--nm-ink);
+	color: #ffffff;
+	cursor: pointer;
+	opacity: 0;
+	visibility: hidden;
+	transition:
+		opacity 0.6s ease,
+		visibility 0.6s ease;
+}
+.nm[data-celebrate='on'] .nm-celebrate {
+	opacity: 1;
+	visibility: visible;
+}
+.nm-celebrate-star {
+	width: 22cqmin;
+	height: 22cqmin;
+	fill: #fbbf24;
+	stroke: #ffffff;
+	stroke-width: 1.5;
+	stroke-linejoin: round;
+}
+.nm-celebrate-title {
+	font-size: calc(10cqmin * var(--nm-scale));
+	font-weight: 700;
+	line-height: 1;
+}
+.nm-celebrate-sub {
+	font-size: calc(5cqmin * var(--nm-scale));
+	color: #cbd5e1;
+}
+.nm-celebrate-hint {
+	font-size: calc(2.8cqmin * var(--nm-scale));
+	color: #94a3b8;
+}
+
+/* ═══════ Teacher control bar (auto-hides in fullscreen) ═══════ */
+.nm-bar {
+	position: absolute;
+	inset-inline: 0;
+	bottom: 0;
+	z-index: 10;
+	display: flex;
+	flex-direction: column;
+	gap: 8px;
+	padding: 10px 12px;
+	background: var(--nm-ink);
+	color: var(--nm-paper);
+	border-top: 1px solid #334155;
+	font-size: 14px;
+	transition:
+		transform 0.25s ease,
+		opacity 0.25s ease;
+}
+.nm[data-bar='hidden'] .nm-bar {
+	transform: translateY(100%);
+	opacity: 0;
+	pointer-events: none;
+}
+.nm[data-bar='hidden'] .nm-stage {
+	cursor: none;
+}
+.nm[data-phase='learning'] .nm-bar-live-only {
+	visibility: hidden;
+}
+.nm-bar-row {
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	justify-content: center;
+	gap: 6px 14px;
+}
+.nm-bar-group {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 6px;
+}
+.nm-btn {
+	display: inline-flex;
+	align-items: center;
+	justify-content: center;
+	gap: 6px;
+	min-width: 44px;
+	min-height: 44px;
+	padding: 0 12px;
+	border-radius: 10px;
+	border: 1px solid #334155;
+	background: #1e293b;
+	color: var(--nm-paper);
+	font-weight: 500;
+	cursor: pointer;
+}
+.nm-btn:hover {
+	background: #334155;
+}
+.nm-btn[aria-pressed='true'] {
+	background: var(--nm-paper);
+	color: var(--nm-ink);
+	border-color: var(--nm-paper);
+}
+.nm-btn:focus-visible {
+	outline: 3px solid #60a5fa;
+	outline-offset: 2px;
+}
+.nm-btn svg {
+	width: 22px;
+	height: 22px;
+	--nm-stroke: 3.5;
+}
+.nm-btn--stop {
+	background: var(--nm-paper);
+	color: var(--nm-ink);
+}
+.nm-btn--stop:hover {
+	background: #e2e8f0;
+}
+.nm-tip {
+	display: flex;
+	align-items: center;
+	justify-content: space-between;
+	gap: 12px;
+	padding: 8px 8px 8px 12px;
+	border-radius: 10px;
+	background: #fef3c7;
+	color: #78350f;
+}
+.nm-tip[hidden] {
+	display: none;
+}
+.nm-tip button {
+	min-width: 36px;
+	min-height: 36px;
+	border-radius: 8px;
+	color: #78350f;
+	font-size: 20px;
+	line-height: 1;
+	cursor: pointer;
+}
+.nm-tip button:focus-visible {
+	outline: 3px solid #b45309;
+}
+.nm-keys {
+	color: #94a3b8;
+	font-size: 12px;
+}
+
+/* ═══════ Settings dialog switches (teacher UI, follows site theme) ═══════ */
+.nm-switch {
+	appearance: none;
+	position: relative;
+	flex-shrink: 0;
+	width: 44px;
+	height: 26px;
+	border-radius: 999px;
+	background: var(--color-hairline-strong);
+	cursor: pointer;
+	transition: background-color 0.2s ease;
+}
+.nm-switch::after {
+	content: '';
+	position: absolute;
+	top: 3px;
+	left: 3px;
+	width: 20px;
+	height: 20px;
+	border-radius: 50%;
+	background: var(--color-canvas);
+	transition: transform 0.2s ease;
+}
+.nm-switch:checked {
+	background: var(--color-ink);
+}
+.nm-switch:checked::after {
+	transform: translateX(18px);
+}
+.nm-switch:focus-visible {
+	outline: 2px solid var(--color-link);
+	outline-offset: 2px;
+}
+.nm-dialog::backdrop {
+	background: rgb(0 0 0 / 0.55);
+}
+
+/* ═══════ Print: only the lesson summary ═══════ */
+@media print {
+	@page {
+		margin: 15mm;
+	}
+	body * {
+		visibility: hidden;
+	}
+	.nm-summary,
+	.nm-summary * {
+		visibility: visible;
+		color: #000000 !important;
+		background: #ffffff !important;
+		border-color: #cccccc !important;
+		box-shadow: none !important;
+	}
+	.nm-summary {
+		position: absolute;
+		inset: 0 0 auto 0;
+		padding: 0 !important;
+	}
+	.nm-summary dl > div {
+		border: 1px solid #cccccc;
+	}
+	.nm-sum-actions {
+		display: none !important;
+	}
+	.nm-print-only {
+		display: block;
+	}
+}
+
+/* ═══════ Reduced motion: changes happen instantly ═══════ */
+@media (prefers-reduced-motion: reduce) {
+	.nm *,
+	.nm *::before,
+	.nm *::after {
+		transition: none !important;
+		animation: none !important;
+	}
+}

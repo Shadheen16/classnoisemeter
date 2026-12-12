@@ -1,0 +1,52 @@
+---
+/**
+ * Goal scene: a winding path of stepping stones that fill in as quiet time
+ * builds up. When it's too loud the next stone dims and waits; nothing moves
+ * backwards and nothing gets livelier.
+ */
+import CurrentLevelIcon from '../CurrentLevelIcon.astro';
+import CurrentStateIcon from '../CurrentStateIcon.astro';
+
+const STONE_COUNT = 10;
+
+// Gentle S-curve across the meadow (viewBox 1000 × 400).
+const curve = (t: number) => ({
+	x: 130 + t * 740,
+	y: 215 - 95 * Math.sin(t * Math.PI * 1.6),
+});
+const stones = Array.from({ length: STONE_COUNT }, (_, i) => {
+	const p = curve(i / (STONE_COUNT - 1));
+	return { x: Math.round(p.x), y: Math.round(p.y) };
+});
+const pathD = Array.from({ length: 61 }, (_, i) => {
+	const t = -0.12 + (i / 60) * 1.24;
+	const p = curve(t);
+	return `${i === 0 ? 'M' : 'L'}${p.x.toFixed(1)} ${p.y.toFixed(1)}`;
+}).join(' ');
+const start = curve(-0.12);
+const end = curve(1.12);
+---
+
+<div class="nm-scene gs" data-scene-id="goal">
+	<p class="tt-banner nm-scene-ui">
+		<CurrentStateIcon />
+		<span data-nm-state-word></span>
+	</p>
+	<p class="nm-chip nm-chip--light nm-scene-ui">
+		<CurrentLevelIcon />
+		<span>Level <span data-nm-level-num></span> · <span data-nm-level-name></span></span>
+	</p>
+
+	<svg class="gs-path" viewBox="0 0 1000 400" preserveAspectRatio="xMidYMid meet" aria-hidden="true">
+		<path class="gs-trail-edge" d={pathD} />
+		<path class="gs-trail" d={pathD} />
+		<circle class="gs-start" cx={start.x.toFixed(1)} cy={start.y.toFixed(1)} r="22" />
+		{stones.map((s, i) => (
+			<ellipse class="gs-stone" data-stone={i} cx={s.x} cy={s.y} rx="36" ry="24" />
+		))}
+		<g class="gs-flag" transform={`translate(${end.x.toFixed(1)} ${end.y.toFixed(1)})`}>
+			<path class="gs-flag-pole" d="M0 20V-95" />
+			<path class="gs-flag-cloth" d="M0-95h58l-14 22 14 22H0z" />
+		</g>
+	</svg>
+</div>

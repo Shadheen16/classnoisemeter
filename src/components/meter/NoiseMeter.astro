@@ -1,0 +1,275 @@
+---
+/**
+ * The classroom noise meter: start panel (teacher UI) + projected stage.
+ * All behaviour lives in src/scripts/noise-meter.ts; visuals in src/styles/meter.css.
+ */
+import '../../styles/meter.css';
+import { DEFAULT_SETTINGS, GOAL_MAX } from '../../lib/meter-settings';
+import { VOICE_LEVELS } from '../../lib/voice-levels';
+import LessonSummary from './LessonSummary.astro';
+import AuroraScene from './scenes/AuroraScene.astro';
+import CalmScene from './scenes/CalmScene.astro';
+import GoalScene from './scenes/GoalScene.astro';
+import TrafficLightScene from './scenes/TrafficLightScene.astro';
+import TurtleScene from './scenes/TurtleScene.astro';
+import VoiceLevelIcon from './VoiceLevelIcon.astro';
+
+const scenes = [
+	{ id: 'aurora', name: 'Aurora', desc: 'Rises with the noise' },
+	{ id: 'traffic', name: 'Traffic light', desc: 'Green, amber, red' },
+	{ id: 'turtles', name: 'Living reef', desc: 'For younger classes' },
+	{ id: 'calm', name: 'Constellation', desc: 'Calm, for older students' },
+	{ id: 'goal', name: 'Goal path', desc: 'Fills up with quiet time' },
+];
+
+const goalPresets = [
+	{ value: '0', label: 'No goal' },
+	{ value: '5', label: '5 min' },
+	{ value: '10', label: '10 min' },
+	{ value: '15', label: '15 min' },
+];
+
+const def = DEFAULT_SETTINGS;
+
+const choice =
+	'flex cursor-pointer flex-col gap-1 rounded-lg border border-hairline bg-canvas p-3 text-left transition-colors hover:bg-canvas-soft-2 has-[:checked]:border-ink has-[:checked]:bg-canvas-soft-2 has-[:checked]:shadow-[inset_0_0_0_1px_var(--color-ink)] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-link';
+const settingRow = 'flex items-center justify-between gap-4 py-3';
+---
+
+<div
+	id="noise-meter"
+	class="nm"
+	data-phase="idle"
+	data-state="quiet"
+	data-level={def.level}
+	data-scene={def.scene}
+	data-projector="off"
+	data-showdb="off"
+	data-fs="off"
+	data-bar="shown"
+	data-goal="off"
+	data-celebrate="off"
+>
+	<!-- ═══════ Start panel (teacher UI, follows site theme) ═══════ -->
+	<div class="nm-start rounded-xl bg-canvas p-5 shadow-card sm:p-8">
+		<div class="flex items-center justify-between gap-4">
+			<p id="nm-level-label" class="text-body-md font-semibold text-ink">1. Choose a voice level</p>
+			<button
+				data-nm-open-settings
+				type="button"
+				class="relative grid size-9 shrink-0 cursor-pointer place-items-center rounded-full border border-hairline bg-canvas text-mute transition-colors before:absolute before:-inset-1 before:content-[''] hover:bg-canvas-soft-2 hover:text-ink focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+				aria-label="Settings"
+				title="Settings"
+			>
+				<svg class="size-[18px]" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+					<g fill="currentColor">
+						{[0, 45, 90, 135, 180, 225, 270, 315].map((deg) => (
+							<rect x="10.4" y="1.6" width="3.2" height="4.4" rx="1" transform={`rotate(${deg} 12 12)`} />
+						))}
+					</g>
+					<circle cx="12" cy="12" r="6.6" fill="none" stroke="currentColor" stroke-width="2" />
+					<circle cx="12" cy="12" r="2.4" fill="none" stroke="currentColor" stroke-width="2" />
+				</svg>
+			</button>
+		</div>
+		<div role="radiogroup" aria-labelledby="nm-level-label" class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+			{VOICE_LEVELS.map((l) => (
+				<label class={choice}>
+					<input type="radio" name="nm-level" value={l.id} class="sr-only" checked={l.id === def.level} />
+					<VoiceLevelIcon level={l.id} class="size-8 text-ink" />
+					<span class="font-mono text-caption text-mute">Level {l.id}</span>
+					<span class="text-body-sm font-semibold text-ink">{l.name}</span>
+					<span class="text-caption text-body">{l.useFor}</span>
+				</label>
+			))}
+		</div>
+
+		<p id="nm-scene-label" class="mt-6 text-body-md font-semibold text-ink">2. Pick a scene</p>
+		<div role="radiogroup" aria-labelledby="nm-scene-label" class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-5">
+			{scenes.map((s) => (
+				<label class={choice}>
+					<input type="radio" name="nm-scene" value={s.id} class="sr-only" checked={s.id === def.scene} />
+					<span class="text-body-sm font-semibold text-ink">{s.name}</span>
+					<span class="text-caption text-body">{s.desc}</span>
+				</label>
+			))}
+		</div>
+
+		<p id="nm-goal-label" class="mt-6 text-body-md font-semibold text-ink">
+			3. Quiet-time goal <span class="font-normal text-mute">(optional)</span>
+		</p>
+		<div role="radiogroup" aria-labelledby="nm-goal-label" class="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-6">
+			{goalPresets.map((g) => (
+				<label class={`${choice} justify-center`}>
+					<input type="radio" name="nm-goal" value={g.value} class="sr-only" checked={Number(g.value) === def.goal} />
+					<span class="text-body-sm font-semibold text-ink">{g.label}</span>
+				</label>
+			))}
+			<label class={`${choice} col-span-2 justify-center`}>
+				<input type="radio" name="nm-goal" value="custom" class="sr-only" />
+				<span class="flex items-center gap-2 text-body-sm font-semibold text-ink">
+					Custom
+					<input
+						data-nm-goal-custom
+						type="number"
+						inputmode="numeric"
+						min="1"
+						max={GOAL_MAX}
+						value="20"
+						aria-label="Custom goal in minutes (1 to 60)"
+						class="h-8 w-14 rounded-md border border-hairline bg-canvas px-2 text-body-sm font-normal text-ink tabular-nums"
+					/>
+					<span class="font-normal text-body">min</span>
+				</span>
+			</label>
+		</div>
+		<p class="mt-2 text-caption text-mute">Time only counts while the room stays within the limit. It pauses when it's too loud and is never lost.</p>
+
+		<button
+			data-nm-start-btn
+			type="button"
+			class="mt-6 h-14 w-full cursor-pointer rounded-full bg-ink text-body-lg font-semibold text-canvas transition-colors hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link disabled:cursor-wait disabled:opacity-70"
+		>Start</button>
+		<p class="mt-3 text-center text-caption text-mute">Opens full screen. Press Esc to exit.</p>
+
+		<p data-nm-error class="mt-3 hidden rounded-lg bg-error-soft px-3 py-2 text-body-sm text-error-deep" role="alert"></p>
+	</div>
+
+	<!-- ═══════ Lesson summary (after Stop) ═══════ -->
+	<LessonSummary />
+
+	<!-- ═══════ Projected stage ═══════ -->
+	<div class="nm-stage">
+		<canvas class="nm-canvas" data-nm-canvas aria-hidden="true"></canvas>
+		<AuroraScene />
+		<TrafficLightScene />
+		<TurtleScene />
+		<CalmScene />
+		<GoalScene />
+
+		<div class="nm-goal" aria-hidden="true"><span data-nm-goal-text></span></div>
+
+		<div class="nm-celebrate" data-nm-celebrate>
+			<svg class="nm-celebrate-star" viewBox="0 0 48 48" aria-hidden="true">
+				<path d="M24 4l5.9 12.6 13.8 1.7-10.2 9.5 2.7 13.6L24 34.6 11.8 41.4l2.7-13.6L4.3 18.3l13.8-1.7z" />
+			</svg>
+			<p class="nm-celebrate-title">Goal reached!</p>
+			<p class="nm-celebrate-sub" data-nm-celebrate-sub></p>
+			<p class="nm-celebrate-hint">Tap to continue</p>
+		</div>
+
+		<div class="nm-learning">
+			<svg class="nm-learning-ring" viewBox="0 0 100 100" aria-hidden="true">
+				<circle class="track" cx="50" cy="50" r="45" />
+				<circle class="progress" cx="50" cy="50" r="45" />
+			</svg>
+			<p class="nm-learning-title">Listening to your room…</p>
+			<p class="nm-learning-sub">Stay quiet for a moment</p>
+		</div>
+
+		<div class="nm-paused">
+			<p class="nm-paused-pill">
+				<svg class="nm-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5v14M15 5v14" /></svg>
+				Paused
+			</p>
+		</div>
+		<p class="nm-db" data-nm-db>-- dB</p>
+
+		<!-- Teacher control bar -->
+		<div class="nm-bar">
+			<div class="nm-tip" data-nm-tip hidden>
+				<span data-nm-tip-text></span>
+				<button type="button" data-nm-tip-close aria-label="Dismiss tip">×</button>
+			</div>
+			<div class="nm-tip" data-nm-fs-hint hidden>
+				<span>Press F or the full-screen button for true full screen.</span>
+				<button type="button" data-nm-fs-hint-close aria-label="Dismiss hint">×</button>
+			</div>
+			<div class="nm-bar-row">
+				<div class="nm-bar-group" role="group" aria-label="Voice level">
+					{VOICE_LEVELS.map((l) => (
+						<button type="button" class="nm-btn" data-nm-level-btn={l.id} aria-pressed={l.id === def.level ? 'true' : 'false'} title={`Level ${l.id}: ${l.name}`}>
+							<VoiceLevelIcon level={l.id} />
+							<span>{l.id}</span>
+							<span class="sr-only">{l.name}</span>
+						</button>
+					))}
+				</div>
+				<div class="nm-bar-group" role="group" aria-label="Scene">
+					{scenes.map((s) => (
+						<button type="button" class="nm-btn" data-nm-scene-btn={s.id} aria-pressed={s.id === def.scene ? 'true' : 'false'}>{s.name}</button>
+					))}
+				</div>
+				<div class="nm-bar-group">
+					<button type="button" class="nm-btn nm-bar-live-only" data-nm-pause aria-pressed="false">Pause</button>
+					<button type="button" class="nm-btn" data-nm-fs aria-pressed="false">Full screen</button>
+					<button type="button" class="nm-btn" data-nm-settings-btn>Settings</button>
+					<button type="button" class="nm-btn nm-btn--stop" data-nm-stop>Stop</button>
+				</div>
+			</div>
+			<p class="nm-keys hidden text-center sm:block">Keys: Space pause · R reset · 0–4 level · F full screen · Esc exit</p>
+		</div>
+	</div>
+
+	<!-- ═══════ Settings (teacher UI, follows site theme) ═══════ -->
+	<dialog class="nm-dialog m-auto w-[calc(100%-2rem)] max-w-md rounded-xl bg-canvas p-0 text-ink shadow-float" aria-labelledby="nm-settings-title">
+		<div class="p-6">
+			<div class="flex items-center justify-between">
+				<h2 id="nm-settings-title" class="text-display-sm font-semibold tracking-[-0.6px] text-ink">Settings</h2>
+				<button type="button" data-nm-settings-close class="grid size-9 cursor-pointer place-items-center rounded-full text-body hover:bg-canvas-soft-2 focus-visible:outline-2 focus-visible:outline-link" aria-label="Close settings">
+					<svg class="size-4" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 4l8 8M12 4l-8 8" /></svg>
+				</button>
+			</div>
+
+			<div class="mt-4 divide-y divide-hairline">
+				<div class="pb-4">
+					<div class="flex items-center justify-between">
+						<label for="nm-finetune" class="text-body-sm font-medium text-ink">Fine-tune for this device</label>
+						<span data-nm-finetune-val class="font-mono text-body-sm text-body tabular-nums">0 dB</span>
+					</div>
+					<input id="nm-finetune" data-nm-finetune type="range" min="-10" max="10" step="1" value="0" class="mt-2 h-2 w-full cursor-pointer accent-ink" />
+					<p class="mt-1 text-caption text-body">Move right if the meter reads too low on this device, left if it reads too high.</p>
+					<button type="button" data-nm-finetune-reset class="mt-1 cursor-pointer text-body-sm text-body underline underline-offset-2 hover:text-ink">Reset</button>
+				</div>
+
+				<div data-nm-mic-wrap class="hidden py-4">
+					<label for="nm-mic" class="block text-body-sm font-medium text-ink">Microphone</label>
+					<select id="nm-mic" data-nm-mic class="mt-1 h-10 w-full cursor-pointer rounded-md border border-hairline bg-canvas px-2 text-body-sm text-ink"></select>
+				</div>
+
+				<label class={settingRow}>
+					<span>
+						<span class="block text-body-sm font-medium text-ink">Chime when too loud</span>
+						<span class="block text-caption text-body">A soft tone, at most once every 10 seconds.</span>
+					</span>
+					<input type="checkbox" role="switch" class="nm-switch" data-nm-setting="chime" />
+				</label>
+				<label class={settingRow}>
+					<span>
+						<span class="block text-body-sm font-medium text-ink">Projector mode</span>
+						<span class="block text-caption text-body">Stronger colours and bigger text for washed-out screens.</span>
+					</span>
+					<input type="checkbox" role="switch" class="nm-switch" data-nm-setting="projector" />
+				</label>
+				<label class={settingRow}>
+					<span>
+						<span class="block text-body-sm font-medium text-ink">Show decibels</span>
+						<span class="block text-caption text-body">Adds a small dB reading in the corner.</span>
+					</span>
+					<input type="checkbox" role="switch" class="nm-switch" data-nm-setting="showDb" />
+				</label>
+			</div>
+		</div>
+	</dialog>
+
+	<p class="sr-only" aria-live="polite" data-nm-live></p>
+</div>
+
+<noscript>
+	<p class="mt-3 text-center text-body-sm text-body">The noise meter needs JavaScript turned on.</p>
+</noscript>
+
+<script>
+	import { initNoiseMeter } from '../../scripts/noise-meter';
+	initNoiseMeter(document.getElementById('noise-meter')!);
+</script>

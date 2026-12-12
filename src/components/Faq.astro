@@ -1,0 +1,47 @@
+---
+interface FaqItem {
+	q: string;
+	/** Answer as trusted HTML (inline links allowed). Also used as the FAQPage schema text. */
+	a: string;
+}
+
+interface Props {
+	faqs: FaqItem[];
+	heading?: string;
+}
+
+const { faqs, heading = 'Frequently asked questions.' } = Astro.props;
+import Container from './Container.astro';
+---
+
+<section id="faq" class="scroll-mt-14 border-t border-hairline bg-canvas-soft">
+	<Container class="py-12 sm:py-16">
+		<h2 class="text-display-md font-semibold tracking-[-0.96px] text-ink">{heading}</h2>
+		<div class="mt-10 divide-y divide-hairline rounded-lg bg-canvas shadow-card">
+			{faqs.map(({ q, a }) => (
+				<details class="group">
+					<summary class="flex cursor-pointer items-center justify-between px-5 py-4 text-body-md font-medium text-ink select-none">
+						{q}
+						<svg class="ml-3 size-4 shrink-0 text-mute transition-transform group-open:rotate-180" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="2">
+							<path d="M4 6l4 4 4-4" />
+						</svg>
+					</summary>
+					<div
+						class="px-5 pb-4 text-body-sm text-body leading-relaxed [&_a]:text-link [&_a]:underline [&_a:hover]:text-link-deep"
+						set:html={a}
+					/>
+				</details>
+			))}
+		</div>
+	</Container>
+</section>
+
+<script type="application/ld+json" set:html={JSON.stringify({
+	'@context': 'https://schema.org',
+	'@type': 'FAQPage',
+	mainEntity: faqs.map(({ q, a }) => ({
+		'@type': 'Question',
+		name: q,
+		acceptedAnswer: { '@type': 'Answer', text: a },
+	})),
+})} />

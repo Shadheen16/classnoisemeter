@@ -1,0 +1,44 @@
+---
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Container from '../components/Container.astro';
+import Layout from '../layouts/Layout.astro';
+import { CONTACT_EMAIL, SITE_NAME } from '../site-config';
+---
+
+<Layout
+	title={`Contact — ${SITE_NAME}`}
+	description={`Get in touch with ${SITE_NAME}. Feedback from teachers, feature ideas, bug reports and questions from school IT staff are welcome.`}
+>
+	<section class="relative overflow-hidden">
+		<div class="mesh-gradient pointer-events-none absolute inset-0 opacity-30" aria-hidden="true"></div>
+		<Container class="relative pt-4 pb-12 sm:pb-14">
+			<Breadcrumb items={[{ label: 'Contact' }]} />
+			<div class="mt-4 text-center">
+				<h1 class="text-display-xl font-semibold tracking-[-2.4px] text-ink">
+					Contact
+				</h1>
+			</div>
+		</Container>
+	</section>
+
+	<section>
+		<Container class="pb-12 sm:pb-16">
+			<div class="space-y-6 text-body-md text-body leading-relaxed">
+			<p>
+				We'd love to hear how the meter works in your classroom. Send feedback, feature ideas, bug
+				reports or questions from your school's IT or data-protection team to:
+			</p>
+			<p class="text-display-sm font-semibold text-ink">
+				<a href={`mailto:${CONTACT_EMAIL}`} class="text-link hover:text-link-deep underline">{CONTACT_EMAIL}</a>
+			</p>
+			<p>
+				If something isn't working, it helps to mention your device and browser (for example
+				"Chromebook, Chrome" or "iPad, Safari").
+			</p>
+			<p class="text-body-sm text-mute">
+				See also: <a href="/about/" class="text-link hover:text-link-deep underline">About</a> · <a href="/privacy/" class="text-link hover:text-link-deep underline">Privacy policy</a>
+			</p>
+		</div>
+	</Container>
+	</section>
+</Layout>

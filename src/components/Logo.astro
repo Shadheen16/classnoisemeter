@@ -1,0 +1,15 @@
+---
+/** ClassNoiseMeter mark: a speech bubble holding three rising level bars (same shapes as scripts/brand/mark.svg). */
+interface Props {
+	class?: string;
+}
+
+const { class: className = 'size-5' } = Astro.props;
+---
+
+<svg class:list={['shrink-0', className]} viewBox="0 0 24 24" fill="none" aria-hidden="true">
+	<path d="M6.5 3h11A4.5 4.5 0 0 1 22 7.5v6a4.5 4.5 0 0 1-4.5 4.5H11l-4.5 3.5V18A4.5 4.5 0 0 1 2 13.5v-6A4.5 4.5 0 0 1 6.5 3z" stroke="currentColor" stroke-width="2" stroke-linejoin="round" />
+	<rect x="6.6" y="11.5" width="2.4" height="3" rx="1.2" fill="currentColor" />
+	<rect x="10.8" y="9" width="2.4" height="5.5" rx="1.2" fill="currentColor" />
+	<rect x="15" y="6.5" width="2.4" height="8" rx="1.2" fill="currentColor" />
+</svg>

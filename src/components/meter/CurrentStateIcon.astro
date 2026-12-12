@@ -1,0 +1,13 @@
+---
+/** All three state icons; CSS shows the one matching the meter's data-state. */
+import type { MeterState } from '../../lib/voice-levels';
+import StateIcon from './StateIcon.astro';
+
+const states: MeterState[] = ['quiet', 'loud', 'too-loud'];
+---
+
+{states.map((s) => (
+	<span class="nm-state-icon" data-for={s}>
+		<StateIcon state={s} />
+	</span>
+))}

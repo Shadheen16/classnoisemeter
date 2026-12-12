@@ -1,0 +1,35 @@
+---
+import Container from './Container.astro';
+import { TEACHER_PAGES } from '../lib/teacher-pages';
+
+interface Props {
+	/** The current page's href, left out of the list. */
+	current?: string;
+	heading?: string;
+}
+
+const { current, heading = 'More for teachers.' } = Astro.props;
+const pages = TEACHER_PAGES.filter((p) => p.href !== current);
+---
+
+<section class="border-t border-hairline bg-canvas print:hidden">
+	<Container class="py-12 sm:py-16">
+		<h2 class="text-display-md font-semibold tracking-[-0.96px] text-ink">{heading}</h2>
+		<ul class="mt-8 grid gap-4 sm:grid-cols-2">
+			<li>
+				<a href="/" class="block h-full rounded-lg bg-canvas-soft p-5 shadow-card transition-colors hover:bg-canvas-soft-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
+					<span class="block text-body-md font-semibold text-ink">Noise meter for classroom</span>
+					<span class="mt-1 block text-body-sm text-body">The free meter itself. Pick a voice level, tap Start, project it.</span>
+				</a>
+			</li>
+			{pages.map(({ href, title, blurb }) => (
+				<li>
+					<a href={href} class="block h-full rounded-lg bg-canvas-soft p-5 shadow-card transition-colors hover:bg-canvas-soft-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link">
+						<span class="block text-body-md font-semibold text-ink">{title}</span>
+						<span class="mt-1 block text-body-sm text-body">{blurb}</span>
+					</a>
+				</li>
+			))}
+		</ul>
+	</Container>
+</section>

@@ -1,0 +1,100 @@
+---
+import Breadcrumb from '../components/Breadcrumb.astro';
+import Container from '../components/Container.astro';
+import Layout from '../layouts/Layout.astro';
+import { CONTACT_EMAIL, SITE_DOMAIN, SITE_NAME } from '../site-config';
+---
+
+<Layout
+	title={`Terms of Use — ${SITE_NAME}`}
+	description={`Terms for using ${SITE_NAME}, a free classroom noise meter. Readings are estimates for classroom use, not certified measurements.`}
+>
+	<section class="relative overflow-hidden">
+		<div class="mesh-gradient pointer-events-none absolute inset-0 opacity-30" aria-hidden="true"></div>
+		<Container class="relative pt-4 pb-12 sm:pb-14">
+			<Breadcrumb items={[{ label: 'Terms of Use' }]} />
+			<div class="mt-4 text-center">
+				<h1 class="text-display-xl font-semibold tracking-[-2.4px] text-ink">
+					Terms of use
+				</h1>
+				<p class="mt-4 text-body-sm text-mute">Last updated: 2 December 2026</p>
+			</div>
+		</Container>
+	</section>
+
+	<section>
+		<Container class="pb-12 sm:pb-16">
+			<div class="space-y-8 text-body-md text-body leading-relaxed">
+			<div>
+				<h2 class="text-display-sm font-semibold tracking-[-0.6px] text-ink">Acceptance.</h2>
+				<p class="mt-2">
+					By using {SITE_DOMAIN} ("the site"), you agree to these terms. If you do not agree, please do
+					not use the site.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="text-display-sm font-semibold tracking-[-0.6px] text-ink">Free for classroom use.</h2>
+				<p class="mt-2">
+					The site is free to use, in class and anywhere else. No account or registration is needed.
+					You may project it, share the link with colleagues and use it as often as you like.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="text-display-sm font-semibold tracking-[-0.6px] text-ink">Readings are estimates.</h2>
+				<p class="mt-2">
+					The noise levels shown are <strong>estimates</strong> from your device's microphone, which is
+					not a calibrated instrument. The site is a tool for managing classroom noise. It is not a
+					hearing-safety device and must not be used for workplace noise compliance, legal evidence,
+					environmental assessments or any purpose that needs a certified sound level meter.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="text-display-sm font-semibold tracking-[-0.6px] text-ink">Using it with students.</h2>
+				<p class="mt-2">
+					You are responsible for how the meter is used in your classroom and for following your
+					school's policies on classroom technology. The site does not record audio or collect
+					student data. See the <a href="/privacy/" class="text-link hover:text-link-deep underline">privacy policy</a>.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="text-display-sm font-semibold tracking-[-0.6px] text-ink">No warranty.</h2>
+				<p class="mt-2">
+					The site is provided "as is", without warranty of any kind, express or implied, including
+					warranties of merchantability, fitness for a particular purpose and non-infringement. We do
+					not guarantee that the site will always be available or that its readings will be accurate.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="text-display-sm font-semibold tracking-[-0.6px] text-ink">Limitation of liability.</h2>
+				<p class="mt-2">
+					To the extent allowed by law, the site's owner and contributors are not liable for any
+					direct, indirect, incidental, special or consequential damages arising from use of, or
+					inability to use, the site or decisions made based on its readings.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="text-display-sm font-semibold tracking-[-0.6px] text-ink">Changes.</h2>
+				<p class="mt-2">
+					We may change or discontinue the site, or update these terms, at any time. The "last updated"
+					date above shows the latest revision. Using the site after a change means you accept the
+					updated terms.
+				</p>
+			</div>
+
+			<div>
+				<h2 class="text-display-sm font-semibold tracking-[-0.6px] text-ink">Contact.</h2>
+				<p class="mt-2">
+					Questions about these terms? Email
+					<a href={`mailto:${CONTACT_EMAIL}`} class="text-link hover:text-link-deep underline">{CONTACT_EMAIL}</a>.
+				</p>
+			</div>
+		</div>
+	</Container>
+	</section>
+</Layout>
