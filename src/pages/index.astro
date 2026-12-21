@@ -1,7 +1,6 @@
 ---
 import Container from '../components/Container.astro';
 import Faq from '../components/Faq.astro';
-import FazierBadge from '../components/FazierBadge.astro';
 import NoiseMeter from '../components/meter/NoiseMeter.astro';
 import Layout from '../layouts/Layout.astro';
 import { TEACHER_PAGES } from '../lib/teacher-pages';
@@ -74,7 +73,6 @@ const faqs = [
 ---
 
 <Layout title={title} description={description}>
-	<FazierBadge slot="footer-badge" />
 	<!-- Structured data: free educational web app (no aggregateRating: there are no real reviews to cite). -->
 	<script type="application/ld+json" set:html={JSON.stringify({
 		"@context": "https://schema.org",
