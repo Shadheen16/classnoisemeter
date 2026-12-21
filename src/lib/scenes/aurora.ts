@@ -44,13 +44,11 @@ const BLOBS = [
 	{ p: 5.1, r: 0.6, accent: true },
 ];
 const SPRITE = 160;
-const NO_DASH: number[] = [];
 
 export function createAurora(): Scene {
 	let ctx!: CanvasRenderingContext2D;
 	let w = 0;
 	let h = 0;
-	let dash: number[] = [10, 8];
 	let bg: CanvasGradient | null = null;
 	let bgKey = '';
 	let spriteKey = '';
@@ -104,8 +102,6 @@ export function createAurora(): Scene {
 		resize(nw, nh) {
 			w = nw;
 			h = nh;
-			const d = Math.max(6, Math.min(w, h) / 45);
-			dash = [d, d * 0.8];
 			bgKey = '';
 		},
 		render(s: SceneState) {
@@ -172,19 +168,6 @@ export function createAurora(): Scene {
 			ctx.lineWidth = Math.max(1.5, h / 300) * (s.projector ? 1.6 : 1);
 			ctx.strokeStyle = s.dark ? 'rgba(255,255,255,0.35)' : 'rgba(255,255,255,0.7)';
 			ctx.stroke();
-
-			// ── Limit line ── the liquid touches it exactly at the voice-level limit
-			const limitY = h - h * (0.15 + 0.75 * 0.6);
-			ctx.setLineDash(dash);
-			ctx.lineWidth = Math.max(1.5, h / 260) * (s.projector ? 1.6 : 1);
-			ctx.strokeStyle = s.dark ? '#ffffff' : '#0f172a';
-			ctx.globalAlpha = s.dark ? (s.projector ? 0.7 : 0.38) : s.projector ? 0.65 : 0.32;
-			ctx.beginPath();
-			ctx.moveTo(0, limitY);
-			ctx.lineTo(w, limitY);
-			ctx.stroke();
-			ctx.setLineDash(NO_DASH);
-			ctx.globalAlpha = 1;
 		},
 		destroy() {
 			sprites = [];
