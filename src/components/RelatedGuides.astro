@@ -8,7 +8,7 @@ interface Props {
 	heading?: string;
 }
 
-const { current, heading = 'More for teachers.' } = Astro.props;
+const { current, heading = 'More for teachers' } = Astro.props;
 const pages = TEACHER_PAGES.filter((p) => p.href !== current);
 ---
 
