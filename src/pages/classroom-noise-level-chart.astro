@@ -1,0 +1,199 @@
+---
+import GuidePage from '../components/GuidePage.astro';
+import { VOICE_LEVELS, LOUD_BAND_DB } from '../lib/voice-levels';
+
+const [L0, L1, L2, L3, L4] = VOICE_LEVELS;
+
+// Activity and "what the room sounds like" text, by level id. Names and limits come from VOICE_LEVELS.
+const chartRows = [
+	{
+		activity: 'Tests, silent reading, silent writing',
+		sounds: 'Pages, chairs, the heating. No voices.',
+	},
+	{
+		activity: 'Independent work, reading corner, library time',
+		sounds: 'A soft hum you only notice when you stop and listen.',
+	},
+	{
+		activity: 'Think-pair-share, paired reading, checking answers',
+		sounds: 'Calm and busy. You can give an instruction without raising your voice.',
+	},
+	{
+		activity: 'Table groups, practical tasks, maths games',
+		sounds: 'Lively but controlled. Each group hears itself without shouting over the next.',
+	},
+	{
+		activity: 'Presenting, reading aloud, whole-class discussion',
+		sounds: 'One clear voice at a time, loud enough for the back row.',
+	},
+];
+
+const faqs = [
+	{
+		q: 'What is a normal noise level in a classroom?',
+		a: 'It depends on the activity. Measured classrooms are usually in the 50s dB during quiet work and can reach the 70s during the noisiest group activities. Even silent work in an occupied room is not silent, because chairs, pages and fans still make noise.',
+	},
+	{
+		q: 'How many decibels is too loud for a classroom?',
+		a: `There is no single number, because group work is meant to be louder than a test. Set a limit for each activity instead. Our meter uses about ${L0.limit} dB for silent work, ${L2.limit} dB for partner talk and ${L3.limit} dB for group work as starting points.`,
+	},
+	{
+		q: 'Is a laptop accurate enough to measure classroom noise?',
+		a: 'Accurate enough to spot the room getting louder, not accurate enough for official measurements. Built-in microphones vary between devices, so use the Fine-tune setting to match the meter to what you hear in your room.',
+	},
+	{
+		q: 'What is the difference between a noise level chart and a voice level chart?',
+		a: 'A voice level chart tells each student how loudly to speak. A noise level chart describes how loud the whole room should be for each activity. They work best together: the voice level is the instruction, and the noise level is how you check it.',
+	},
+];
+---
+
+<GuidePage
+	title="Classroom Noise Level Chart: How Loud Should Each Task Be?"
+	description="A classroom noise level chart by activity, from silent work to group work, with decibel ranges, what each level sounds like and how to set a noise meter."
+	h1="Classroom Noise Level Chart"
+	crumb="Classroom noise level chart"
+	path="/classroom-noise-level-chart/"
+	lede="How loud should a classroom be during silent reading, partner talk or group work? This chart gives each activity a voice level, a rough decibel range and a meter setting, plus the honest limits of measuring noise with a laptop."
+	ctaHref="/"
+	ctaLabel="Open the noise meter"
+	faqs={faqs}
+>
+	<h2>Noise levels and voice levels are not the same thing</h2>
+	<p>
+		A voice level describes one person: how loudly you speak to the people you are talking to. A noise level describes
+		the whole room: every voice, chair, footstep and fan at once.
+	</p>
+	<p>
+		That difference matters. Twenty-eight children each speaking at a perfectly reasonable level 2 still add up to a
+		noticeable hum. Sound from several sources stacks: two equally loud groups together are about 3 dB louder than one on
+		its own. So a room full of good partner talk will always measure louder than a single pair would. The chart below is
+		written for the room, not for one child.
+	</p>
+
+	<h2>The classroom noise level chart</h2>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">Activity</th>
+					<th scope="col">Voice level</th>
+					<th scope="col">What the room sounds like</th>
+					<th scope="col">Meter limit*</th>
+				</tr>
+			</thead>
+			<tbody>
+				{VOICE_LEVELS.map((l) => (
+					<tr>
+						<td>{chartRows[l.id].activity}</td>
+						<th scope="row">{l.id} {l.name}</th>
+						<td>{chartRows[l.id].sounds}</td>
+						<td>{l.limit} dB</td>
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+	<p class="text-caption text-mute">
+		*The limit is where the classroom noise meter switches to Too loud at that level. In the last {LOUD_BAND_DB} dB below the limit it shows Getting loud, so the class gets a warning first. The numbers are estimates from a laptop or tablet microphone; see the section on measuring below.
+	</p>
+	<p>
+		The same five levels are on our <a href="/voice-level-chart/">free printable voice level chart</a>, so the poster on
+		the wall and the number on the board always match.
+	</p>
+
+	<h2>What the decibel numbers actually mean</h2>
+	<p>
+		Decibels are not like centimetres. The scale is logarithmic: every 10 dB step is roughly a doubling of how loud
+		something sounds to us. So a room at 70 dB does not sound a little louder than one at 60 dB; it sounds about twice as
+		loud.
+	</p>
+	<p>Some everyday reference points help:</p>
+	<ul>
+		<li>A whisper is around 30 dB.</li>
+		<li>Normal conversation between two people is usually around 60 dB.</li>
+		<li>A raised voice about a metre away is in the mid to high 60s.</li>
+	</ul>
+	<p>These are rough figures. They change with distance and with the room, and different sources quote slightly different numbers.</p>
+	<p>
+		Real classrooms sit higher than the textbook figures, because a class is never one voice. Surveys of occupied primary
+		classrooms in the UK found average levels in the mid-50s dBA during quiet activities, rising into the 70s during the
+		noisiest ones. Most of that noise comes from the children themselves, not from
+		traffic or corridors.
+	</p>
+	<p>
+		So if your silent reading measures higher than the textbook figures, your class is not failing. That is what a quiet
+		room full of people sounds like.
+	</p>
+
+	<h2>Why the meter limits are set where they are</h2>
+	<p>The limits in the chart are a starting point, chosen to match real rooms rather than ideal ones:</p>
+	<ul>
+		<li>
+			<strong>Level 0 at {L0.limit} dB.</strong> A completely silent class still makes noise: chairs, pages, coughs, the projector fan. A lower limit would show Too loud during a perfectly good test.
+		</li>
+		<li>
+			<strong>Level 1 at {L1.limit} dB.</strong> A few whispered questions lift the room slightly without disturbing anyone.
+		</li>
+		<li>
+			<strong>Level 2 at {L2.limit} dB.</strong> Many pairs talking quietly at once add up to about the level of normal conversation, so the limit sits there.
+		</li>
+		<li>
+			<strong>Level 3 at {L3.limit} dB.</strong> Group work is naturally the loudest working level. The limit leaves room for discussion but catches the point where groups start shouting over each other.
+		</li>
+		<li>
+			<strong>Level 4 at {L4.limit} dB.</strong> One person presenting, plus the class reacting, without it turning into a free-for-all.
+		</li>
+	</ul>
+
+	<h2>Measuring classroom noise honestly</h2>
+	<p>
+		Any browser-based noise meter, including ours, uses the microphone already in your laptop or tablet. Those microphones
+		are built for video calls, not for measuring sound, and they differ from one device to the next. Research on phone
+		sound-meter apps by the US workplace safety agency NIOSH found that built-in microphones can read several decibels
+		away from a professional meter, and that results vary a lot between devices.
+	</p>
+	<p>
+		That is why the numbers in this chart are estimates, not certified measurements. They are good for what a classroom
+		needs, which is noticing when the room is drifting louder, not for proving a room meets a building standard.
+	</p>
+	<p>Three things make the readings more useful:</p>
+	<ol>
+		<li>
+			<strong>Place the device sensibly.</strong> Put it where it can hear the room, not next to the projector fan, a heater or the door to a busy corridor.
+		</li>
+		<li>
+			<strong>Use Fine-tune.</strong> If the meter says Too loud when you are happy with the room, open Settings and move the Fine-tune slider until the screen matches what you hear. Do it once per device; the setting is saved in that browser.
+		</li>
+		<li>
+			<strong>Trust your ears over the number.</strong> The meter is there to give the class something to look at, not to replace your judgement.
+		</li>
+	</ol>
+	<p>
+		For a full set-up guide, see <a href="/how-to-use-a-noise-meter-in-class/">how to use a noise meter in class</a>.
+	</p>
+
+	<h2>Using the chart in your lessons</h2>
+	<ul>
+		<li>
+			<strong>Name the level before the activity starts.</strong> “This is level 2 work” sets the expectation before anyone talks.
+		</li>
+		<li>
+			<strong>Set the meter to the same number.</strong> Open the <a href="/">classroom noise meter</a> at the matching level so the screen agrees with the chart.
+		</li>
+		<li>
+			<strong>Watch the start of group work.</strong> That is when the noise usually climbs, as groups talk a little louder to be heard over each other.
+		</li>
+		<li>
+			<strong>Change the level when the activity changes.</strong> Moving from group work to feedback? Say “level 4 for presenting” and switch the meter.
+		</li>
+	</ul>
+	<p>
+		If you want to explain the levels to your class first, our guide to <a href="/classroom-voice-levels/">classroom voice levels</a> covers what each one means and how to teach them in a week.
+	</p>
+
+	<h2>Get the chart for your wall</h2>
+	<p>
+		<a href="/voice-level-chart/">Download the printable voice level chart</a> as a PDF in A4 or US Letter, in colour or black and white. It shows all five levels, what each one is for and the meter limit, so students can check the wall and the screen and see the same thing.
+	</p>
+</GuidePage>

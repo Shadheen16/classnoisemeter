@@ -1,0 +1,151 @@
+---
+import GuidePage from '../components/GuidePage.astro';
+import { VOICE_LEVELS, LOUD_BAND_DB } from '../lib/voice-levels';
+
+const faqs = [
+	{
+		q: 'What is a voice level meter?',
+		a: 'A voice level meter is a live display that shows how loud the classroom is compared with the voice level you have set. Ours uses the same 0 to 4 levels as the printable chart and shows Quiet, Getting loud or Too loud with a colour, a word and an icon.',
+	},
+	{
+		q: 'Does the meter record my students?',
+		a: 'No. The sound is turned into a loudness number inside your browser and immediately discarded. Nothing is recorded, saved or sent anywhere.',
+	},
+	{
+		q: 'Why does the meter read differently on another laptop?',
+		a: 'Built-in microphones differ, and where the device sits in the room changes what it hears. Use the Fine-tune slider in Settings once on each device so it matches what you hear.',
+	},
+	{
+		q: 'Can I use it on an interactive whiteboard?',
+		a: 'Yes. Open it in the browser on the computer connected to the board and tap Start. It runs in current Chrome, Edge and Safari, and the controls hide in full screen until you move the mouse or tap.',
+	},
+	{
+		q: 'Which level should I use for group work?',
+		a: 'Level 3. If the meter often shows Too loud during group work, check that the level isn’t set lower, move the device away from the noisiest table, and use Fine-tune if the room sounds fine to you.',
+	},
+];
+---
+
+<GuidePage
+	title="Classroom Voice Level Meter: Use the 0–4 Chart on Screen"
+	description="How to pair a 0–4 voice level chart with a live voice level meter on your projector or board, set it for each level, and fix echo and microphone problems."
+	h1="Using a Voice Level Meter in the Classroom"
+	crumb="Classroom voice level meter"
+	path="/classroom-voice-level-meter/"
+	lede="A voice level chart tells students how loud to be. A live meter shows them how loud they actually are. Here is how to use the two together, set the meter for each level and get reliable readings in a real classroom."
+	ctaHref="/"
+	ctaLabel="Open the voice level meter"
+	faqs={faqs}
+>
+	<h2>Why pair a chart with a live meter</h2>
+	<p>
+		A voice level chart on the wall is an instruction: “this is a level 2 task.” It works well at the start of an activity. The trouble comes ten minutes later, when the room has slowly crept up and nobody noticed, because nobody ever thinks they are the loud one.
+	</p>
+	<p>
+		A live meter closes that gap. It turns the instruction into feedback the whole class can see. When the chart says level 2 and the screen says Getting loud, students don’t need you to tell them. They can see it for themselves, and that often makes a reminder from you unnecessary.
+	</p>
+	<p>
+		The evidence for this kind of visual feedback is encouraging but modest. In one classroom study, a display that lit up when the room got loud lowered average noise by about 1.4 dBA and cut the share of the lesson spent above 70 dBA from about a third to about a quarter. Teachers in the study felt it helped. That is a small effect, not a cure, but a steady visual nudge is a gentle way to help a class keep its own noise in check.
+	</p>
+
+	<h2>Setting the meter for each voice level</h2>
+	<p>
+		Our meter uses the same five levels as the <a href="/voice-level-chart/">printable voice level chart</a>. Each level has its own limit, so you never have to think about decibels during a lesson. You just choose the number on the chart.
+	</p>
+	<div class="table-wrap">
+		<table>
+			<thead>
+				<tr>
+					<th scope="col">Level</th>
+					<th scope="col">Use it for</th>
+					<th scope="col">The meter says Too loud above</th>
+				</tr>
+			</thead>
+			<tbody>
+				{VOICE_LEVELS.map((l) => (
+					<tr>
+						<th scope="row">{l.id} {l.name}</th>
+						<td>{l.useFor}</td>
+						<td>about {l.limit} dB</td>
+					</tr>
+				))}
+			</tbody>
+		</table>
+	</div>
+	<p>
+		In the last {LOUD_BAND_DB} dB below each limit the screen shows Getting loud, so the class gets a warning before Too loud. A change only shows once the new level has lasted about a second and a half, so a dropped book or a single laugh doesn’t set it off.
+	</p>
+	<p>
+		Change the level whenever the activity changes. Tap the level buttons on the control bar, or press 0 to 4 on the keyboard. Say the new level out loud and point to it on the chart as you do it, so the chart, the screen and your words always match.
+	</p>
+	<p>
+		If you want to know where these numbers come from and what they mean in a real room, see the <a href="/classroom-noise-level-chart/">classroom noise level chart</a>.
+	</p>
+
+	<h2>Putting it on the projector or interactive board</h2>
+	<ul>
+		<li><strong>Run it on the computer that drives the screen.</strong> Open the meter in the browser, tap Start and allow the microphone. It opens full screen.</li>
+		<li><strong>Let the controls hide.</strong> In full screen, the control bar fades after a few seconds and comes back when you move the mouse or tap, so students only see the level, the state and the scene.</li>
+		<li><strong>Make it readable from the back.</strong> Every state uses a colour, a word and an icon together, so it still works for colour-blind students and on a washed-out projector. If the colours look faded, turn on projector mode in Settings for stronger contrast.</li>
+		<li><strong>Pick a scene for the class.</strong> Choose the scene to suit the class rather than your own taste: the busier scenes hold younger children’s attention, while older students usually prefer something plain. The scene changes the look, never the levels.</li>
+		<li><strong>Keep the chart next to the screen.</strong> Students should be able to see both at once, so they can match the number on the wall to the number on the board.</li>
+	</ul>
+	<p>
+		On iPhone the meter fills the browser window rather than going truly full screen. On laptops, Chromebooks and tablets with current Chrome, Edge or Safari, full screen works as normal.
+	</p>
+
+	<h2>Getting reliable readings</h2>
+	<h3>Where the microphone is matters more than anything</h3>
+	<p>
+		The meter listens through one microphone, usually the one built into the laptop. Everything near it sounds louder than everything far away. A device next to the noisiest table, the projector fan or the door to a busy corridor will read high all lesson.
+	</p>
+	<p>
+		Put the device somewhere central, facing the room, with nothing covering the microphone. For a large room, a USB or Bluetooth microphone in the middle of the room gives a fairer reading. Choose it under <strong>Settings → Microphone</strong>.
+	</p>
+
+	<h3>Echo makes rooms louder than they need to be</h3>
+	<p>
+		Rooms with hard floors, bare walls and lots of glass hold on to sound. Every voice bounces around for longer, so the room builds up noise faster and everyone talks a little louder to be heard over it. Speaking louder doesn’t fix echo; it just adds to it.
+	</p>
+	<p>
+		If your room reads high even when the class is behaving well, the room may be part of the problem. Soft things help: rugs, curtains, fabric on display boards, cushions in the reading corner, and felt or rubber pads on chair legs to stop the scraping.
+	</p>
+
+	<h3>The meter hears the raw room</h3>
+	<p>
+		Most browsers process microphone sound for video calls. They even out the volume, filter out background noise and cancel echo, which is great for a call but would flatten a noise reading. Our meter asks the browser to switch all three off, so it hears the room as it is. A few devices keep some processing switched on in their hardware whatever the browser asks for, which is one reason readings differ between devices.
+	</p>
+
+	<h3>Fine-tune once per device</h3>
+	<p>
+		Laptop microphones are made for calls, not measurement, and no two read exactly the same. If the meter says Too loud when you are happy with the room, or stays on Quiet when it is clearly noisy, open Settings and move the Fine-tune slider. Do it once while the class is working at a level you are happy with. The setting is saved in that browser on that device.
+	</p>
+	<p>
+		When you tap Start, the meter also listens to the room for five seconds to measure the background noise. If the room is already close to the limit, it shows a tip suggesting what to change.
+	</p>
+
+	<h2>Common problems and quick fixes</h2>
+	<p>
+		<strong>“It says Too loud all the time.”</strong> Check the level first: group work at level 1 will always be too loud. Then check where the device is, and use Fine-tune if the room really is fine.
+	</p>
+	<p>
+		<strong>“The class turned it into a game to make it go red.”</strong> Don’t react to the red, and don’t reward it. Calmly change the level back, point to the chart, and carry on. The meter never celebrates noise, so the game gets boring quickly. A shared goal, such as the <a href="/quiet-time-challenge/">Quiet Challenge timer</a>, gives the class something better to aim for.
+	</p>
+	<p>
+		<strong>“The microphone permission never appeared.”</strong> Look for a blocked microphone icon in the address bar, and check that your school hasn’t switched off microphone access on the device. Then reload the page.
+	</p>
+	<p>
+		<strong>“Older students think it’s babyish.”</strong> Use the <a href="/calm-mode/">calm classroom noise monitor</a>: a dark, minimal screen with the level, one word and an icon.
+	</p>
+	<p>
+		<strong>“I’m worried about recording.”</strong> The meter turns the sound into a single loudness number inside the browser, many times a second, and throws the sound away. Nothing is recorded, stored or uploaded.
+	</p>
+
+	<h2>Teach it before you use it</h2>
+	<p>
+		The first time you put the meter up, spend five minutes on it. Show the class each level on the chart, then let them try it with the meter running: whisper and watch it stay on Quiet, talk at a group-work volume and watch it change. Students who have seen how it works trust it, and a meter the class trusts does far more than one they think is out to get them.
+	</p>
+	<p>
+		For a full set-up walkthrough, read <a href="/how-to-use-a-noise-meter-in-class/">how to use a noise meter in class</a>. To explain the levels themselves, see <a href="/classroom-voice-levels/">classroom voice levels explained</a>.
+	</p>
+</GuidePage>
