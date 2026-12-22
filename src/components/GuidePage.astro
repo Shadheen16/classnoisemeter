@@ -146,6 +146,25 @@ const { title, description, h1, crumb, path, lede, ctaHref = '/', ctaLabel, faqs
 		font-weight: 600;
 		background: var(--color-canvas-soft-2);
 	}
+	.guide-prose :global(.guide-figure) {
+		margin: 1rem 0 0.5rem;
+		max-width: 640px;
+	}
+	.guide-prose :global(.guide-figure img) {
+		display: block;
+		width: 100%;
+		height: auto;
+		border-radius: 12px;
+		box-shadow:
+			0 0 0 1px var(--color-hairline),
+			0 1px 3px rgb(0 0 0 / 0.08);
+	}
+	.guide-prose :global(.guide-figure figcaption) {
+		margin-top: 0.5rem;
+		color: var(--color-mute);
+		font-size: var(--text-body-sm);
+		line-height: 1.5;
+	}
 	.guide-prose :global(.callout) {
 		margin-top: 1.25rem;
 		padding: 1rem 1.25rem;

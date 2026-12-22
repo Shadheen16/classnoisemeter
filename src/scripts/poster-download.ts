@@ -2,8 +2,9 @@
  * Voice-level chart page: Print and a high-resolution PNG download (A4 at 300 dpi),
  * drawn in the browser from the inline poster SVG. No server involved.
  * Without JavaScript, the download link still serves the static PNG in public/images/.
+ * The PDF links ([data-pdf-format]) download natively; we only record the click.
  */
-import { track } from '../lib/analytics';
+import { track, type PosterFormat } from '../lib/analytics';
 
 const PNG_W = 2480;
 const PNG_H = 3508;
@@ -13,6 +14,10 @@ const svg = document.querySelector<SVGSVGElement>('svg[data-poster]');
 const downloadLink = document.querySelector<HTMLAnchorElement>('[data-poster-download]');
 const printBtn = document.querySelector<HTMLButtonElement>('[data-poster-print]');
 const status = document.querySelector<HTMLElement>('[data-poster-status]');
+
+document.querySelectorAll<HTMLAnchorElement>('[data-pdf-format]').forEach((a) => {
+	a.addEventListener('click', () => track('poster_download', { format: a.dataset.pdfFormat as PosterFormat }));
+});
 
 printBtn?.addEventListener('click', () => {
 	track('poster_print');
@@ -94,7 +99,7 @@ downloadLink?.addEventListener('click', async (e) => {
 		a.click();
 		a.remove();
 		setTimeout(() => URL.revokeObjectURL(href), 10_000);
-		track('poster_download');
+		track('poster_download', { format: 'png' satisfies PosterFormat });
 		if (status) status.textContent = 'Downloaded. Check your Downloads folder.';
 	} catch {
 		// Fall back to the ready-made PNG.

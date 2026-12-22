@@ -13,22 +13,22 @@ export interface TeacherPage {
 export const TEACHER_PAGES: readonly TeacherPage[] = [
 	{
 		href: '/voice-level-chart/',
-		title: 'Voice level chart',
-		blurb: 'A free printable 0–4 poster that matches the meter. Print it or download a PNG.',
+		title: 'Printable voice level chart',
+		blurb: 'A free 0–4 chart to download as a PDF (A4 or US Letter) or PNG.',
 	},
 	{
 		href: '/how-to-use-a-noise-meter-in-class/',
 		title: 'How to use a noise meter in class',
-		blurb: 'Set-up, picking the right level, stopping false alarms and routines for every grade.',
+		blurb: 'Set-up, choosing thresholds and routines for every grade.',
 	},
 	{
 		href: '/quiet-time-challenge/',
-		title: 'Quiet-time challenge',
-		blurb: 'Turn quiet work into a class goal, with free reward ideas that really work.',
+		title: 'Quiet Challenge timer',
+		blurb: 'Turn quiet work into a class goal, with free reward ideas.',
 	},
 	{
 		href: '/calm-mode/',
-		title: 'Calm mode for older classes',
-		blurb: 'A minimal meter with no cartoons, for middle school, high school, exams and libraries.',
+		title: 'Calm classroom noise monitor',
+		blurb: 'A minimal meter for older students, exams and libraries.',
 	},
 ];

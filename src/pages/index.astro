@@ -6,9 +6,9 @@ import Layout from '../layouts/Layout.astro';
 import { TEACHER_PAGES } from '../lib/teacher-pages';
 import { CONTACT_EMAIL, SITE_NAME, SITE_URL } from '../site-config';
 
-const title = 'Free Noise Meter for Classroom – No Sign-Up Needed';
+const title = 'Free Online Noise Meter for the Classroom – No Sign-Up';
 const description =
-	'Free classroom noise meter for your projector or smartboard. Tap Start, pick a voice level, and let students see their noise. No account needed.';
+	'Free online noise meter for the classroom. Show it on your projector, pick a voice level 0–4 and let students see their noise. No sign-up, no recording.';
 
 const steps = [
 	{
@@ -154,6 +154,27 @@ const faqs = [
 					</li>
 				))}
 			</ol>
+			<div class="mt-10 max-w-2xl">
+				<h3 class="text-display-sm font-semibold tracking-[-0.6px] text-ink">Getting the best from the meter</h3>
+				<p class="mt-3 text-body-md text-body">
+					When your browser asks, allow the microphone. The sound is turned into a loudness level on your device, so audio never
+					leaves it and nothing is recorded. Each voice level has its own limit, from 0 Silent to 4 Presenting. Print our{' '}
+					<a href="/voice-level-chart/" class="text-link underline hover:text-link-deep">free printable classroom voice level chart</a>{' '}
+					so students know what each number means. If the room reads too high or too low, open Settings and use Fine-tune.
+				</p>
+				<p class="mt-4 text-body-md text-body">
+					On a projector or smartboard, choose Full screen and the controls hide after a few seconds, so students
+					see the big colour, word and icon without clutter. Move the mouse or tap to bring them back. Our guide on{' '}
+					<a href="/how-to-use-a-noise-meter-in-class/" class="text-link underline hover:text-link-deep">how to use a noise meter in class</a>{' '}
+					covers set-up and routines.
+				</p>
+				<p class="mt-4 text-body-md text-body">
+					To reward calm work, set a goal before you start. The{' '}
+					<a href="/quiet-time-challenge/" class="text-link underline hover:text-link-deep">Quiet Challenge timer</a>{' '}
+					only counts time while the room is not too loud, and holds while the meter is paused. With older classes, try the{' '}
+					<a href="/calm-mode/" class="text-link underline hover:text-link-deep">calm classroom noise monitor for older students</a>.
+				</p>
+			</div>
 		</Container>
 	</section>
 

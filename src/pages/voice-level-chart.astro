@@ -1,4 +1,6 @@
 ---
+import { statSync } from 'node:fs';
+import { join } from 'node:path';
 import Breadcrumb from '../components/Breadcrumb.astro';
 import Container from '../components/Container.astro';
 import Faq from '../components/Faq.astro';
@@ -7,13 +9,29 @@ import VoiceLevelPoster from '../components/VoiceLevelPoster.astro';
 import Layout from '../layouts/Layout.astro';
 import { VOICE_LEVELS } from '../lib/voice-levels';
 
-const title = 'Classroom Voice Level Chart – Free Printable (0–4)';
+const title = 'Printable Voice Level Chart for the Classroom (Free PDF, 0–4)';
 const description =
-	'Free printable classroom voice level chart from 0 (silent) to 4 (presenting), matched to our free noise meter. Download, print and teach it in minutes.';
+	'Free printable classroom voice level chart, 0 (silent) to 4 (presenting). Download the PDF in A4 or US Letter, colour or black and white. Matches our meter.';
 
 const POSTER_PNG = '/images/classroom-voice-level-chart.png';
 /** 620 px copy for phones (both written by `npm run poster`). */
 const POSTER_PNG_SMALL = '/images/classroom-voice-level-chart-620.png';
+
+const PDF_BASE = '/downloads/classroom-voice-level-chart';
+/** File size label read from public/downloads/ at build time (written by `npm run poster`). */
+function pdfSize(file: string): string {
+	try {
+		return `${(statSync(join(process.cwd(), 'public/downloads', file)).size / 1048576).toFixed(1)} MB`;
+	} catch {
+		return '';
+	}
+}
+const pdfs = {
+	pdf_a4: { href: `${PDF_BASE}-a4.pdf`, size: pdfSize('classroom-voice-level-chart-a4.pdf') },
+	pdf_letter: { href: `${PDF_BASE}-letter.pdf`, size: pdfSize('classroom-voice-level-chart-letter.pdf') },
+	pdf_a4_bw: { href: `${PDF_BASE}-a4-bw.pdf`, size: pdfSize('classroom-voice-level-chart-a4-bw.pdf') },
+	pdf_letter_bw: { href: `${PDF_BASE}-letter-bw.pdf`, size: pdfSize('classroom-voice-level-chart-letter-bw.pdf') },
+};
 
 const cues = [
 	'Voices off',
@@ -53,11 +71,11 @@ const faqs = [
 	},
 	{
 		q: 'Does it fit A4 and US Letter paper?',
-		a: 'Yes. Press Print and the poster scales to fit one page of either size. For a bigger poster, download the PNG and print it at a copy shop, or use your printer’s poster or tiling option.',
+		a: 'Yes. Download the PDF in A4 or US Letter at the top of this page, or press Print and the poster scales to fit one page of either size. For a bigger poster, download the PNG and print it at a copy shop, or use your printer’s poster or tiling option.',
 	},
 	{
 		q: 'How do I get a PDF of the chart?',
-		a: 'Press Print, then choose Save as PDF (or Microsoft Print to PDF) as the printer. You get a one-page PDF you can share with colleagues or save to your drive.',
+		a: 'Use the download buttons at the top of this page. There is a one-page PDF for A4 and one for US Letter, each in colour or black and white. You can also press Print, then choose Save as PDF as the printer.',
 	},
 	{
 		q: 'Why does the chart go from 0 to 4?',
@@ -74,21 +92,56 @@ const faqs = [
 	title={title}
 	description={description}
 	ogImage={POSTER_PNG}
-	ogImageAlt="Free printable classroom voice level chart 0 to 4"
+	ogImageAlt="Printable classroom voice level chart 0–4"
 	ogImageWidth={1240}
 	ogImageHeight={1753}
 >
 	<section class="relative overflow-hidden print:hidden">
 		<div class="mesh-gradient pointer-events-none absolute inset-0 opacity-30" aria-hidden="true"></div>
-		<Container class="relative pt-4 pb-10 sm:pb-12">
+		<Container class="relative pt-4 pb-8 sm:pb-10">
 			<Breadcrumb items={[{ label: 'Voice level chart' }]} />
 			<div class="mt-4 text-center">
 				<h1 class="text-display-lg font-semibold tracking-[-1.28px] text-ink sm:text-display-xl sm:tracking-[-2.4px]">
-					Classroom Voice Level Chart (Free Printable)
+					Printable Classroom Voice Level Chart
 				</h1>
-				<p class="mx-auto mt-4 max-w-xl text-body-md text-body">
-					A colourful 0–4 voice level poster that matches our free classroom noise meter. Print it for the wall,
-					teach it in a few short lessons, then set the meter to the same number.
+					<div class="mt-5">
+						<div class="flex flex-col items-center justify-center gap-3 sm:flex-row sm:items-stretch">
+							{([['pdf_a4', 'A4'], ['pdf_letter', 'US Letter']] as const).map(([key, label]) => (
+								<a
+									href={pdfs[key].href}
+									download
+									data-pdf-format={key}
+									class="inline-flex w-full max-w-xs items-center justify-start gap-3 rounded-2xl bg-ink px-5 py-3 text-left text-canvas transition-colors hover:bg-ink/85 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link sm:w-72"
+								>
+									<svg viewBox="0 0 24 24" class="size-5 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
+									<span class="flex flex-col">
+										<span class="whitespace-nowrap text-body-md font-semibold">Download {label} PDF</span>
+										<span class="text-caption opacity-80">{pdfs[key].size ? `Colour · ${pdfs[key].size}` : 'Colour'}</span>
+									</span>
+								</a>
+							))}
+						</div>
+						<div class="mt-4 flex flex-wrap items-center justify-center gap-x-3 gap-y-2">
+							<span class="text-body-sm text-mute">Black and white</span>
+							<div class="flex items-center gap-2">
+								{([['pdf_a4_bw', 'A4'], ['pdf_letter_bw', 'US Letter']] as const).map(([key, label]) => (
+									<a
+										href={pdfs[key].href}
+										download
+										data-pdf-format={key}
+										class="inline-flex h-10 items-center justify-center gap-1.5 rounded-full border border-hairline-strong bg-canvas px-4 text-body-sm font-medium text-ink transition-colors hover:bg-canvas-soft-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-link"
+									>
+										<svg viewBox="0 0 24 24" class="size-4 shrink-0" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 4v11m0 0-4-4m4 4 4-4M5 20h14" /></svg>
+										<span>{label}</span>
+									</a>
+								))}
+							</div>
+						</div>
+					</div>
+					<p class="mx-auto mt-6 max-w-xl text-body-md text-body">
+					A free classroom voice level chart from 0 to 4 that matches our noise meter. Print the voice level chart for the wall,
+					teach it in a few short lessons, then set the meter to the same number.{' '}
+						<a href="/" class="text-link underline hover:text-link-deep">Use it with our free classroom noise meter</a>.
 				</p>
 			</div>
 		</Container>
@@ -104,7 +157,7 @@ const faqs = [
 					sizes="(min-width: 640px) 384px, calc(100vw - 72px)"
 					width="1240"
 					height="1753"
-					alt="Free printable classroom voice level chart 0 to 4"
+					alt="Printable classroom voice level chart 0–4"
 					class="mx-auto w-full max-w-sm rounded-md shadow-hairline print:hidden"
 					fetchpriority="high"
 				/>
@@ -145,7 +198,7 @@ const faqs = [
 					</div>
 					<p class="mt-4 text-body-sm text-body">
 						Prints on one page of A4 or US Letter, in colour or black and white.
-						For a PDF copy, choose <strong class="font-semibold text-ink">Print</strong>, then <strong class="font-semibold text-ink">Save as PDF</strong>.
+						Ready-made PDFs are at the top of this page.
 					</p>
 					<p data-poster-status class="mt-2 min-h-5 text-body-sm text-mute" role="status" aria-live="polite"></p>
 				</div>
@@ -230,8 +283,8 @@ const faqs = [
 						and you can simply point back to the chart.
 					</p>
 					<p>
-						New to the meter? Read <a href="/how-to-use-a-noise-meter-in-class/" class="text-link underline hover:text-link-deep">how to use a noise meter in class</a>
-						for set-up tips, or try a <a href="/quiet-time-challenge/" class="text-link underline hover:text-link-deep">quiet-time challenge</a>
+						New to the meter? Read <a href="/how-to-use-a-noise-meter-in-class/" class="text-link underline hover:text-link-deep">how to use a noise meter in class</a>{' '}
+						for set-up tips, or try a <a href="/quiet-time-challenge/" class="text-link underline hover:text-link-deep">quiet-time challenge</a>{' '}
 						once the levels are familiar.
 					</p>
 				</div>

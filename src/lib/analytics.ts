@@ -15,6 +15,8 @@ export type MeterEvent =
 	| 'poster_download'
 	| 'poster_print';
 
+export type PosterFormat = 'png' | 'pdf_a4' | 'pdf_letter' | 'pdf_a4_bw' | 'pdf_letter_bw';
+
 export function track(name: MeterEvent, params: Record<string, string | number | boolean> = {}) {
 	const gtag = (window as unknown as { gtag?: Gtag }).gtag;
 	if (typeof gtag !== 'function') return;
